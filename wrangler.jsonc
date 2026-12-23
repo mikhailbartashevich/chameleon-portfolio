@@ -8,8 +8,10 @@
     { "name": "PAGE_LIMITER", "namespace_id": "4201", "simple": { "limit": 6, "period": 60 } },
     { "name": "TALK_LIMITER", "namespace_id": "4202", "simple": { "limit": 12, "period": 60 } }
   ],
+  // Whatever is not a file goes to the worker, which answers 404. An HTML page in place of a missing
+  // script would stay in the cache of the browser for a year.
   "assets": {
-    "not_found_handling": "single-page-application",
+    "not_found_handling": "none",
     "run_worker_first": ["/api/*"]
   },
   "observability": { "enabled": true }

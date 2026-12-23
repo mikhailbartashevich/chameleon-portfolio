@@ -7,5 +7,9 @@ import { defineConfig } from "vite";
 const remoteBindings = Boolean(process.env.AI);
 
 export default defineConfig({
-  plugins: [react({ compiler: true }), cloudflare({ viteEnvironment: { name: "worker" }, remoteBindings })],
+  build: { assetsDir: "static" },
+  plugins: [
+    react({ compiler: true }),
+    cloudflare({ viteEnvironment: { name: "worker" }, remoteBindings }),
+  ],
 });

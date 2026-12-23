@@ -74,6 +74,10 @@ const routes: Record<string, Handler> = {
 export default {
   async fetch(request, env) {
     const route = routes[new URL(request.url).pathname];
-    return route ? route(request, env) : refuse(404, "Not found.");
+    if (route) return route(request, env);
+    // Someone typed a wrong address: there is only one page.
+    if (request.headers.get("sec-fetch-mode") === "navigate")
+      return Response.redirect(new URL("/", request.url).href, 302);
+    return refuse(404, "Not found.");
   },
 } satisfies ExportedHandler<Env>;
