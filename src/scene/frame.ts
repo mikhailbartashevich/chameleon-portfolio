@@ -6,6 +6,8 @@ export interface Frame {
   readonly time: number;
   /** Distance scrolled, in screens. */
   readonly scroll: number;
+  /** Speed of the scroll, in screens per second, smoothed. */
+  readonly rush: number;
   readonly view: View;
   readonly pointer: PointerState;
 }
@@ -14,6 +16,8 @@ export interface Frame {
 export interface View {
   readonly width: number;
   readonly height: number;
+  /** From the camera to that plane. */
+  readonly distance: number;
   /** World units per CSS pixel. */
   readonly unit: number;
 }

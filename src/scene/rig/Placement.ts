@@ -1,3 +1,4 @@
+import { Vector3 } from "three";
 import type { Object3D } from "three";
 import type { Form } from "../forms/form.ts";
 import type { Frame, View } from "../frame.ts";
@@ -7,6 +8,8 @@ interface Spot {
   x: number;
   y: number;
   scale: number;
+  /** Free units on each side. */
+  room: number;
 }
 
 const GLIDE = 4.5;
@@ -14,13 +17,14 @@ const TURN = 4;
 
 /** Where the form has to be to fill its perch. */
 function spotFor(form: Form, perch: Element | null, view: View): Spot {
-  if (form.stretch || !perch) return { x: 0, y: 0, scale: 1 };
+  if (form.stretch || !perch) return { x: 0, y: 0, scale: 1, room: 0 };
   const { left, top, width, height } = perch.getBoundingClientRect();
   const scale = Math.min(width / form.extent.width, height / form.extent.height) * view.unit;
   return {
     x: (left + width / 2) * view.unit - view.width / 2,
     y: view.height / 2 - (top + height / 2) * view.unit - (form.center ?? 0) * scale,
     scale,
+    room: ((width * view.unit) / scale - form.extent.width) / 2,
   };
 }
 
@@ -33,6 +37,7 @@ export class Placement {
   readonly #offset = { x: new Eased(0, GLIDE), y: new Eased(0, GLIDE), scale: new Eased(0, GLIDE) };
   readonly #turn = [new Eased(0, TURN), new Eased(0, TURN), new Eased(0, TURN)] as const;
   #key: unknown = undefined;
+  #room = 0;
 
   constructor(object: Object3D) {
     this.#object = object;
@@ -42,6 +47,7 @@ export class Placement {
     const spot = spotFor(form, perch, frame.view);
     const { position, scale, rotation } = this.#object;
     const { x, y, scale: size } = this.#offset;
+    this.#room = spot.room;
 
     const key = form.stretch ?? perch;
     if (key !== this.#key) {
@@ -58,6 +64,7 @@ export class Placement {
     const [rx, ry, rz] = this.#turn;
     [rx.target, ry.target, rz.target] = pose;
     rotation.set(rx.step(frame.step), ry.step(frame.step), rz.step(frame.step));
+    this.#object.updateMatrixWorld();
   }
 
   /** True until the object has arrived at its perch. */
@@ -74,19 +81,30 @@ export class Placement {
     );
   }
 
+  /** Units of the form that are free on each side of it on its perch. */
+  get room(): number {
+    return this.#room;
+  }
+
   /** Where a point of the object is in the window, in CSS pixels, and how large one unit is there. */
-  toWindow({ x, y }: { x: number; y: number }, view: View): { x: number; y: number; unit: number } {
-    const { position, scale, rotation } = this.#object;
+  toWindow(
+    { x, y }: { x: number; y: number },
+    { width, height, unit, distance }: View,
+  ): { x: number; y: number; unit: number } {
+    const point = this.#object.localToWorld(new Vector3(x, y, 0));
+    const closeness = distance / (distance - point.z);
     return {
-      x: (position.x + x * scale.x * Math.cos(rotation.y) + view.width / 2) / view.unit,
-      y: (view.height / 2 - position.y - y * scale.y) / view.unit,
-      unit: scale.x / view.unit,
+      x: (point.x * closeness + width / 2) / unit,
+      y: (height / 2 - point.y * closeness) / unit,
+      unit: (this.#object.scale.x * closeness) / unit,
     };
   }
 
-  /** World coordinates in the space of the object, near enough for a form that faces the camera. */
-  toLocal(x: number, y: number): { x: number; y: number } {
-    const { position, scale, rotation } = this.#object;
-    return { x: (x - position.x) / scale.x / Math.cos(rotation.y), y: (y - position.y) / scale.y };
+  /** What the pointer touches on the plane of the object, in its own space. */
+  toLocal(x: number, y: number, { distance }: View): { x: number; y: number } {
+    const eye = this.#object.worldToLocal(new Vector3(0, 0, distance));
+    const target = this.#object.worldToLocal(new Vector3(x, y, 0));
+    const hit = eye.lerp(target, eye.z / (eye.z - target.z));
+    return { x: hit.x, y: hit.y };
   }
 }

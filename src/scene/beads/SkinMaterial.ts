@@ -1,4 +1,4 @@
-import { Color, MeshPhysicalMaterial, Vector2, Vector3 } from "three";
+import { Color, MeshPhysicalMaterial, Vector2, Vector3, Vector4 } from "three";
 import type { IUniform } from "three";
 import type { Theme } from "../../../shared/page/spec.ts";
 import { hexToRgb, mix } from "../../../shared/theme/color.ts";
@@ -36,6 +36,9 @@ export class SkinMaterial extends MeshPhysicalMaterial {
     uPointer: uniform(new Vector2()),
     uPointerPull: uniform(0),
     uPleasure: uniform(0),
+    /** Distance walked, angle, phase and stride, see `Gait`. */
+    uGait: uniform(new Vector4()),
+    uTuck: uniform(0),
     uBranch: uniform(new Vector2()),
     uFade: uniform(0),
     uPageColor: uniform(new Vector3()),

@@ -26,39 +26,47 @@ npm run deploy   # check, then publish
 
 Beyond colors and type, a theme picks how the page is built:
 
-| Choice | Values | Lives in |
-| --- | --- | --- |
-| `layout` | scroll, sidebar, bento, stack, reel | `src/styles/page.css`, `src/styles/layouts`, `src/page/layouts` |
-| `shot`, the framing of the opening | perch, closeup, tiny, terrain, tunnel | `src/styles/shots.css`, `src/scene/useCue.ts` |
-| `entrance` of the words | rise, slam, type, drift, swing | `src/styles/motion.css` |
-| `transition` between pages | sweep, iris, rain | `src/scene/forms/wall.ts` |
+| Choice                             | Values                                | Lives in                                                        |
+| ---------------------------------- | ------------------------------------- | --------------------------------------------------------------- |
+| `layout`                           | scroll, sidebar, bento, stack, reel   | `src/styles/page.css`, `src/styles/layouts`, `src/page/layouts` |
+| `shot`, the framing of the opening | perch, closeup, tiny, terrain, tunnel | `src/styles/shots.css`, `src/scene/useCue.ts`                   |
+| `entrance` of the words            | rise, slam, type, drift, swing        | `src/styles/motion.css`                                         |
+| `transition` between pages         | sweep, iris, rain                     | `src/scene/forms/wall.ts`                                       |
 
 ## The chameleon
 
-Stroke it with the mouse or a finger and it narrows its eyes, changes color and says something. Ask it a question and `/api/talk` answers from `shared/profile.ts` only. When no model is available, `src/companion/smallTalk.ts` answers by keyword. The conversation is kept in the open tab and nowhere else.
+Stroke it with the mouse or a finger and it narrows its eyes, changes color and says something. It strolls along its branch, or along the top of a headline. When you tap it, or something near it, it reacts:
+
+| Tap             | What it does                               |
+| --------------- | ------------------------------------------ |
+| The branch      | Turns and walks there                      |
+| Its tail        | Curls it up behind its back and steps away |
+| The air near it | Catches a fly with its tongue              |
+
+Ask it a question and `/api/talk` answers from `shared/profile.ts` only. When no model is available, `src/companion/smallTalk.ts` answers by keyword. The conversation is kept in the open tab and nowhere else.
 
 ## Where things are
 
-| Folder | Job |
-| --- | --- |
-| `shared/profile.ts` | The only source of facts. The model picks ids from it. |
-| `shared/page` | The page protocol, and the guard that rejects copy with numbers, links or client names |
-| `shared/composer` | Pages without a model, and the look of the first screen (`resting.ts`) |
-| `shared/theme` | Color math and legibility |
-| `shared/talk.ts` | The protocol of the conversation |
-| `worker` | Routes, models, streaming. What the model is told is in `worker/prompts` |
-| `src/app` | State of a visit and the stream of updates |
-| `src/arrival`, `src/page` | The two screens. One file per block, one stylesheet per block |
-| `src/scene` | The 3D chameleon |
-| `src/companion` | Its bubble, its memory and what it says |
+| Folder                    | Job                                                                                    |
+| ------------------------- | -------------------------------------------------------------------------------------- |
+| `shared/profile.ts`       | The only source of facts. The model picks ids from it.                                 |
+| `shared/page`             | The page protocol, and the guard that rejects copy with numbers, links or client names |
+| `shared/composer`         | Pages without a model, and the look of the first screen (`resting.ts`)                 |
+| `shared/theme`            | Color math and legibility                                                              |
+| `shared/talk.ts`          | The protocol of the conversation                                                       |
+| `worker`                  | Routes, models, streaming. What the model is told is in `worker/prompts`               |
+| `src/app`                 | State of a visit and the stream of updates                                             |
+| `src/arrival`, `src/page` | The two screens. One file per block, one stylesheet per block                          |
+| `src/scene`               | The 3D chameleon                                                                       |
+| `src/companion`           | Its bubble, its memory and what it says                                                |
 
 ## The 3D scene
 
-React knows two calls: `stage.wear(theme)` and `stage.play(cue)`. The scene reports back when the chameleon is petted and where its mouth is. Behind them:
+React knows two calls: `stage.wear(theme)` and `stage.play(cue)`. The scene reports back what the visitor did to the chameleon and where its mouth is. Behind them:
 
 - `forms/` arranges the same beads into a chameleon, a helix, a wave, an orb, a tunnel or a wall. To add a form, write one file and list it in `index.ts`.
 - `beads/` draws the beads and moves them between forms on the GPU.
-- `rig/` holds the eyes, light, pointer, petting, scroll, resolution and placement.
+- `rig/` holds everything that lives or listens. `Creature.ts` is the animal, built from `Walker`, `Tail`, `Tongue`, `Eyes` and `Petting`. `gait.ts` has the numbers of a walk, which the shader shares. The rest is light, pointer, scroll, resolution and placement.
 
 CSS decides where the chameleon sits: it fills the element marked `data-perch`. It gets 13,000 beads, or 6,000 on phones and small machines. With reduced motion nothing moves by itself. Without WebGL the page works as text.
 

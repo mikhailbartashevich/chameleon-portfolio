@@ -29,10 +29,11 @@ export function App() {
         stage={stage}
         blocks={blocks}
         visitor={visitor}
+        attention={companion.attention}
         audience={{
-          onPetted: companion.pet,
+          onTouched: companion.feel,
           onMouth: (mouth) => {
-            if (bubble.current && !bubble.current.hidden) anchorTo(bubble.current, mouth);
+            if (bubble.current) anchorTo(bubble.current, mouth);
           },
         }}
       />

@@ -1,60 +1,208 @@
-/* The words of the chameleon, in its own color. The scene decides where they are. */
+/* The words of the chameleon, in the color of its skin. The scene decides where they are. */
 .bubble {
+  --surface: color-mix(in oklab, var(--page-on-accent) 12%, var(--page-accent));
+  --ink: var(--page-on-accent);
+  --line: color-mix(in oklab, var(--page-on-accent) 45%, var(--page-accent));
+  --muted: var(--page-on-accent);
+  --accent: var(--page-on-accent);
+  --on-accent: var(--page-accent);
+  --accent-text: var(--page-on-accent);
+
   position: fixed;
   z-index: 6;
   left: 0;
   top: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-  width: min(21rem, calc(100vw - 2rem));
-  padding: 1rem 1.1rem;
-  border-radius: calc(var(--radius) + 8px);
-  background: var(--page-ink);
-  color: var(--page-bg);
-  font-size: 1.0625rem;
-  line-height: 1.4;
-
-  --surface: color-mix(in oklab, var(--page-bg) 12%, var(--page-ink));
-  --line: color-mix(in oklab, var(--page-bg) 30%, var(--page-ink));
-  --muted: color-mix(in oklab, var(--page-bg) 78%, var(--page-ink));
-  --accent-text: var(--page-bg);
+  justify-items: start;
+  gap: 0.9rem;
+  width: max-content;
+  max-width: min(19rem, calc(100vw - 2rem));
+  padding: 1.1rem 1.3rem 1.2rem;
+  border-radius: 1.6rem;
+  background: var(--page-accent);
+  color: var(--ink);
+  box-shadow: 0 1.2rem 3rem -1.2rem color-mix(in oklab, var(--page-accent) 60%, #000);
 }
 .bubble[hidden] {
   display: none;
+}
+.bubble[data-listening] {
+  width: min(24rem, calc(100vw - 2rem));
+  max-width: none;
 }
 /* Out of sight, it speaks from above the form at the bottom. */
 .bubble:not([data-anchored]) {
   inset: auto 1rem 6rem auto;
 }
-.bubble p {
-  max-height: 40svh;
+
+/* The pointer of the bubble curls towards the mouth. */
+.bubble[data-side]::after {
+  content: "";
+  position: absolute;
+  width: 34px;
+  height: 30px;
+  background: var(--page-accent);
+  clip-path: path("M0 0 C6 14 18 25 34 28 C20 33 6 30 0 24 Z");
+}
+.bubble[data-side="left"]::after {
+  right: -22px;
+  top: calc(var(--tip-y) - 28px);
+}
+.bubble[data-side="right"]::after {
+  left: -22px;
+  top: calc(var(--tip-y) - 28px);
+  scale: -1 1;
+}
+.bubble[data-side="above"]::after {
+  left: var(--tip-x);
+  bottom: -20px;
+  rotate: 90deg;
+  scale: 1 -1;
+}
+.bubble[data-side="below"]::after {
+  left: var(--tip-x);
+  top: -20px;
+  rotate: -90deg;
+}
+
+.speech {
+  max-height: 38svh;
   overflow-y: auto;
+  font-family: var(--display);
+  font-weight: min(var(--weight), 600);
+  font-size: calc(1.4rem * (0.55 + 0.45 * var(--face)));
+  line-height: 1.22;
+  letter-spacing: calc(var(--tracking) / 3);
 }
-.aside-action {
-  justify-self: start;
-  color: var(--muted);
+.bubble[data-listening] .speech {
+  padding-right: 2rem;
+}
+.question {
+  padding-right: 2rem;
   font-size: 1rem;
-  text-decoration: underline;
-  text-decoration-thickness: 0.07em;
-  text-underline-offset: 0.18em;
+  line-height: 1.35;
 }
-.aside-action:hover {
-  color: inherit;
+.question::before {
+  content: "You: ";
+}
+
+.openers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.chip {
+  padding: 0.35em 0.85em;
+  border-radius: 2em;
+  background: var(--surface);
+  font-size: 1rem;
+  line-height: 1.4;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.chip:hover {
+  background: var(--ink);
+  color: var(--page-accent);
+}
+.leave {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  transition:
+    background 0.25s,
+    rotate 0.5s var(--out);
+}
+.leave:hover {
+  background: var(--surface);
+  rotate: 90deg;
+}
+.leave svg {
+  width: 0.85rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.bubble form {
+  justify-self: stretch;
+  border: 0;
+  border-radius: 2em;
+}
+.bubble form:focus-within {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.bubble form input {
+  padding-left: 1.1em;
+}
+.bubble form input:focus-visible {
+  outline: none;
+}
+.bubble form button {
+  border-radius: 2em;
+}
+
+.thinking {
+  display: inline-flex;
+  gap: 0.35rem;
+  padding-block: 0.4rem;
+}
+.thinking i {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: currentcolor;
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .bubble {
-    animation: speak 0.35s var(--out);
+    transform-origin: 50% 100%;
+    animation: speak 0.55s cubic-bezier(0.25, 1.5, 0.4, 1);
   }
-  .thinking::after {
-    content: "…";
-    animation: blink 1.1s steps(2, jump-none) infinite;
+  .bubble[data-side="left"] {
+    transform-origin: 105% 90%;
+  }
+  .bubble[data-side="right"] {
+    transform-origin: -5% 90%;
+  }
+  .bubble[data-side="below"] {
+    transform-origin: 10% -5%;
+  }
+  .bubble[data-side="above"] {
+    transform-origin: 10% 105%;
+  }
+  .bubble[data-following] {
+    transition: translate 0.45s var(--out);
+  }
+  .word {
+    animation: appear 0.35s ease-out both;
+  }
+  .thinking i {
+    animation: ponder 1s ease-in-out infinite;
+  }
+  .thinking i:nth-of-type(2) {
+    animation-delay: 0.14s;
+  }
+  .thinking i:nth-of-type(3) {
+    animation-delay: 0.28s;
   }
 }
 @keyframes speak {
   from {
     opacity: 0;
-    scale: 0.92;
+    transform: scale(0.2);
+  }
+}
+@keyframes ponder {
+  40% {
+    translate: 0 -0.45rem;
   }
 }

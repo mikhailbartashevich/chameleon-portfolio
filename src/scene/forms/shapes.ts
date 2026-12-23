@@ -1,5 +1,5 @@
 import { GOLDEN_ANGLE, lerp, TAU } from "../math.ts";
-import type { BeadList, Part, Vec3 } from "./BeadList.ts";
+import type { BeadList, Vec3 } from "./BeadList.ts";
 
 /** Beads overlap a little, so no gaps show between neighbours. */
 const OVERLAP = 0.6;
@@ -79,7 +79,8 @@ interface TubeOptions {
   pitch: number;
   /** Uses smaller beads where the tube is thin. */
   tapered?: boolean;
-  part?: Part;
+  /** The same for the whole tube, or by the distance along it from 0 to 1. */
+  part?: number | ((t: number) => number);
 }
 
 /** Lays staggered rings of beads around a tube, the way scales sit on a reptile. */
@@ -117,6 +118,7 @@ export function addTube(
       : pitch;
     nextRing = travelled + spacing * ROW_SPACING;
 
+    const ringPart = typeof part === "function" ? part(i / samples) : part;
     const circumference = TAU * Math.sqrt((halfHeight ** 2 + halfWidth ** 2) / 2);
     const perRing = Math.max(3, Math.round(circumference / spacing));
     for (const angle of evenAngles(halfHeight, halfWidth, perRing, (ring % 2) / 2)) {
@@ -125,7 +127,7 @@ export function addTube(
         position: add(add(center, up, halfHeight * sin), side, halfWidth * cos),
         normal: add(add([0, 0, 0], up, sin / halfHeight), side, cos / halfWidth),
         size: spacing * OVERLAP,
-        part,
+        part: ringPart,
       });
     }
     ring++;
@@ -140,7 +142,13 @@ export function onSphere(index: number, count: number): Vec3 {
   return [Math.cos(angle) * radius, y, Math.sin(angle) * radius];
 }
 
-export function addEllipsoid(beads: BeadList, center: Vec3, radii: Vec3, pitch: number): void {
+export function addEllipsoid(
+  beads: BeadList,
+  center: Vec3,
+  radii: Vec3,
+  pitch: number,
+  part?: number,
+): void {
   const [a, b, c] = radii;
   const area = (4 / 3) * Math.PI * (a * b + b * c + a * c);
   const count = Math.round(area / (pitch * pitch * ROW_SPACING));
@@ -150,6 +158,7 @@ export function addEllipsoid(beads: BeadList, center: Vec3, radii: Vec3, pitch: 
       position: add(center, [x * a, y * b, z * c], 1),
       normal: [x / a, y / b, z / c],
       size: pitch * OVERLAP,
+      part,
     });
   }
 }

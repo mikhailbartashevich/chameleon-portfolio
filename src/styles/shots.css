@@ -52,10 +52,11 @@
   --height: min(13rem, 27svh);
   align-self: end;
   justify-self: start;
-  width: calc(var(--height) * 1.72);
+  /* Wider than the chameleon, which walks along the top of the letters. */
+  width: max(var(--height) * 1.72, 58vw);
   height: var(--height);
   /* The tail hangs lower than the feet, so the perch reaches into the first line. */
-  margin: 0 0 calc(var(--height) * -0.34) 4vw;
+  margin: 0 0 calc(var(--height) * -0.34) 3vw;
 }
 [data-shot="tiny"] .hero .words {
   grid-template-columns: minmax(0, 1fr);

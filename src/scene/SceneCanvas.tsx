@@ -3,6 +3,7 @@ import type { Block, Theme } from "../../shared/page/spec.ts";
 import type { Stage as AppStage } from "../app/useComposer.ts";
 import type { Visitor } from "../app/visitor.ts";
 import type { Audience, Cue, Stage } from "./Stage.ts";
+import type { Attention } from "./rig/Creature.ts";
 import { useCue } from "./useCue.ts";
 
 const FEW_CORES = 4;
@@ -12,18 +13,26 @@ interface SceneCanvasProps {
   stage: AppStage;
   blocks: readonly Block[];
   visitor: Visitor;
+  attention: Attention;
   audience: Audience;
 }
 
 /** Loads the 3D scene after the text is on screen. Without WebGL the page simply does without it. */
-export function SceneCanvas({ theme, stage, blocks, visitor, audience }: SceneCanvasProps) {
+export function SceneCanvas({
+  theme,
+  stage,
+  blocks,
+  visitor,
+  attention,
+  audience,
+}: SceneCanvasProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<Stage>(undefined);
   /** What the scene should show as soon as it is ready. */
   const wanted = useRef<{ theme: Theme; cue?: Cue }>({ theme });
   const { calm, device } = visitor;
 
-  const onPetted = useEffectEvent(audience.onPetted);
+  const onTouched = useEffectEvent(audience.onTouched);
   const onMouth = useEffectEvent(audience.onMouth);
 
   useCue(stage, theme, blocks, (cue) => {
@@ -37,13 +46,17 @@ export function SceneCanvas({ theme, stage, blocks, visitor, audience }: SceneCa
   }, [theme]);
 
   useEffect(() => {
+    scene.current?.attend(attention);
+  }, [attention]);
+
+  useEffect(() => {
     let cancelled = false;
     const start = async () => {
       const { Stage } = await import("./Stage.ts");
       if (cancelled || !canvas.current) return;
       const created = new Stage(canvas.current, {
         calm,
-        audience: { onPetted: () => onPetted(), onMouth: (mouth) => onMouth(mouth) },
+        audience: { onTouched: (touch) => onTouched(touch), onMouth: (mouth) => onMouth(mouth) },
         light: device === "phone" || navigator.hardwareConcurrency <= FEW_CORES,
       });
       scene.current = created;

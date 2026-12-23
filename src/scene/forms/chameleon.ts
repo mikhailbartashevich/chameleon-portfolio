@@ -46,7 +46,8 @@ const TORSO: readonly Station[] = [
   station(1.42, -0.06, 0.06, 0.21, 0.17),
 ];
 
-const TAIL = {
+/** The spiral of the tail. */
+export const TAIL = {
   x: 1.72,
   y: -1.12,
   turns: 2.35,
@@ -90,9 +91,9 @@ const hindLeg = (side: number): Station[] => [
 ];
 
 /** Two bundles of toes that close around the branch like tongs. */
-function addFoot(beads: BeadList, x: number, side: number, pitch: number) {
+function addFoot(beads: BeadList, x: number, side: number, pitch: number, part: number) {
   for (const toe of [-0.1, 0.1])
-    addEllipsoid(beads, [x + toe, -0.84, 0.1 * side], [0.075, 0.13, 0.1], pitch);
+    addEllipsoid(beads, [x + toe, -0.84, 0.1 * side], [0.075, 0.13, 0.1], pitch, part);
 }
 
 /** The long closed smile, which is most of what makes the face read as a chameleon. */
@@ -126,14 +127,20 @@ function addCrest(beads: BeadList, spine: readonly Station[], pitch: number) {
   }
 }
 
-/** Reaches past both edges of an ultrawide screen. */
-const BRANCH = { reach: 16, stations: 34 };
+/** Height of the branch, which reaches past both edges of an ultrawide screen. */
+export const BRANCH = { y: -0.86, reach: 16, stations: 34 };
 
 function addBranch(beads: BeadList, pitch: number) {
   const stations = Array.from({ length: BRANCH.stations }, (_, i) => {
     const x = lerp(-BRANCH.reach, BRANCH.reach, i / (BRANCH.stations - 1));
     const radius = 0.105 + Math.sin(i * 2.1) * 0.012;
-    return station(x, -0.86 + Math.sin(x * 0.55) * 0.05, Math.sin(x * 0.4) * 0.05, radius, radius);
+    return station(
+      x,
+      BRANCH.y + Math.sin(x * 0.55) * 0.05,
+      Math.sin(x * 0.4) * 0.05,
+      radius,
+      radius,
+    );
   });
   addTube(beads, { stations, pitch, part: PART.branch });
 }
@@ -141,13 +148,20 @@ function addBranch(beads: BeadList, pitch: number) {
 function assemble(pitch: number): BeadList {
   const beads = new BeadList();
   const spine = [...TORSO, ...tail()];
-  addTube(beads, { stations: spine, pitch, tapered: true });
+  const alongTail = (t: number) => (t * (spine.length - 1) - TORSO.length) / TAIL.stations;
+  addTube(beads, {
+    stations: spine,
+    pitch,
+    tapered: true,
+    part: (t) => (alongTail(t) > 0 ? PART.tail + alongTail(t) : PART.body),
+  });
   addCrest(beads, spine, pitch);
   for (const [index, side] of SIDES.entries()) {
-    addTube(beads, { stations: frontLeg(side), pitch: pitch * 0.72 });
-    addTube(beads, { stations: hindLeg(side), pitch: pitch * 0.72 });
-    addFoot(beads, -0.9, side, pitch * 0.62);
-    addFoot(beads, 0.62, side, pitch * 0.62);
+    const [front, hind] = [PART.leg + index, PART.leg + 2 + index];
+    addTube(beads, { stations: frontLeg(side), pitch: pitch * 0.72, part: front });
+    addTube(beads, { stations: hindLeg(side), pitch: pitch * 0.72, part: hind });
+    addFoot(beads, -0.9, side, pitch * 0.62, front);
+    addFoot(beads, 0.62, side, pitch * 0.62, hind);
     addMouth(beads, side, pitch);
     addEllipsoid(
       beads,

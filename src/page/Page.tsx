@@ -9,6 +9,7 @@ import { LineForm } from "../ui/LineForm.tsx";
 import { BlockView } from "./blocks/BlockView.tsx";
 import { useSidewaysWheel } from "./layouts/useSidewaysWheel.ts";
 import { useStackedCards } from "./layouts/useStackedCards.ts";
+import { useTilt } from "./layouts/useTilt.ts";
 
 interface PageProps {
   theme: Theme;
@@ -28,6 +29,7 @@ export function Page({ theme, blocks, author, complete, onCompose, onTalk }: Pag
   const [vibe, setVibe] = useState("");
   const main = useRef<HTMLElement>(null);
   useSidewaysWheel(main, theme.layout === "reel");
+  useTilt(main);
   useStackedCards(main, theme.layout === "stack", blocks);
 
   // A new page starts at its headline, for the eye and for the screen reader.
@@ -54,7 +56,7 @@ export function Page({ theme, blocks, author, complete, onCompose, onTalk }: Pag
         {blocks.map((block) => (
           <BlockView key={block.t} block={block} />
         ))}
-        {complete && <footer>{credit(author)}</footer>}
+        {complete && <footer data-block="contact">{credit(author)}</footer>}
       </main>
       <div className="dock">
         <LineForm

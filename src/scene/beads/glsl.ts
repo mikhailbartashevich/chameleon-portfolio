@@ -1,4 +1,9 @@
+import { TAIL } from "../forms/chameleon.ts";
 import { TUNNEL } from "../forms/tunnel.ts";
+import { GAIT, TUCK } from "../rig/gait.ts";
+
+/** A number as GLSL wants it, always with a point. */
+const float = (value: number) => value.toFixed(4);
 
 /**
  * Patches for MeshPhysicalMaterial. Each bead flies from one form to the next, takes its color from
@@ -10,6 +15,8 @@ attribute vec3 aFromPosition; attribute vec3 aFromNormal; attribute vec3 aFromIn
 attribute vec3 aToPosition; attribute vec3 aToNormal; attribute vec3 aToInfo;
 attribute float aSeed;
 uniform float uMorph, uTime, uSweep, uSwell, uFlight, uTravel, uBeadScale, uPointerPull, uPleasure, uPattern, uOldPattern;
+uniform float uTuck;
+uniform vec4 uGait;
 uniform vec2 uPointer, uBranch;
 uniform vec3 uAccent, uAccent2, uDeep, uOldAccent, uOldAccent2, uOldDeep, uWood;
 varying vec3 vBeadColor;
@@ -49,16 +56,59 @@ float beadSize = mix(aFromInfo.x, aToInfo.x, t) * uBeadScale;
 
 float part = t < 0.5 ? aFromInfo.z : aToInfo.z;
 float wood = step(0.5, part) * step(part, 1.5);
-float dark = step(1.5, part);
+float dark = step(1.5, part) * step(part, 2.5);
 float onBranch = smoothstep(uBranch.x, uBranch.x + 0.7, home.x) * (1.0 - smoothstep(uBranch.y - 0.7, uBranch.y, home.x));
 beadSize *= mix(1.0, onBranch, wood);
 `;
 
+/** The tail turns around the point where it leaves the body. */
+const tailRoot = [
+  TAIL.x + Math.cos(TAIL.startAngle) * TAIL.outer,
+  TAIL.y + Math.sin(TAIL.startAngle) * TAIL.outer,
+]
+  .map(float)
+  .join(", ");
+
+/** Walking, turning and pulling in the tail. Everything but the branch takes part. */
+const gait = /* glsl */ `
+float stride = uGait.w;
+if (part > 2.5 && part < 6.5) {
+  // Diagonal legs move together, the hind one a little later.
+  float leg = part - 3.0;
+  float offset = leg < 0.5 ? 0.0 : leg < 1.5 ? 0.5 : leg < 2.5 ? 0.55 : 0.05;
+  float cycle = fract(uGait.z + offset);
+  float raised = max(0.0, cycle - ${float(GAIT.planted)}) / ${float(1 - GAIT.planted)};
+  float reach = raised > 0.0 ? mix(1.0, -1.0, smoothstep(0.0, 1.0, raised)) : mix(-1.0, 1.0, cycle / ${float(GAIT.planted)});
+  float low = (1.0 - smoothstep(-0.7, 0.1, home.y)) * stride;
+  beadCenter += vec3(reach * ${float(GAIT.reach)}, sin(raised * 3.14159265) * ${float(GAIT.lift)}, 0.0) * low;
+}
+if (part > 6.5) {
+  float along = part - 7.0;
+  float loose = smoothstep(0.0, 0.3, along);
+  float swish = sin(uTime * 1.1 - along * 3.0) * 0.07 + sin(uGait.z * 6.2831853 - along * 2.0) * 0.12 * stride;
+  float bend = loose * (uTuck * ${float(TUCK.angle)} + swish);
+  float shrink = mix(1.0, ${float(TUCK.scale)}, loose * uTuck);
+  mat2 curl = mat2(cos(bend), sin(bend), -sin(bend), cos(bend));
+  vec2 root = vec2(${tailRoot});
+  beadCenter.xy = root + curl * (beadCenter.xy - root) * shrink;
+  beadNormal.xy = curl * beadNormal.xy;
+  beadSize *= shrink;
+}
+if (wood < 0.5) {
+  mat2 turn = mat2(cos(uGait.y), -sin(uGait.y), sin(uGait.y), cos(uGait.y));
+  beadCenter.x -= ${float(GAIT.pivot)};
+  beadCenter.xz = turn * beadCenter.xz;
+  beadNormal.xz = turn * beadNormal.xz;
+  beadCenter.x += ${float(GAIT.pivot)} + uGait.x;
+  beadCenter.y += sin(uGait.y) * ${float(GAIT.hop)} + sin(uGait.z * 12.5663706) * ${float(GAIT.bob)} * stride * smoothstep(-0.8, 0.0, home.y);
+}
+`;
+
 /** Beads that leave the tunnel in front come back at its far end. */
 const tunnelRide = /* glsl */ `
-float depth = mod(beadCenter.z - (${TUNNEL.far.toFixed(1)}) + uTravel, ${TUNNEL.length.toFixed(1)}) + (${TUNNEL.far.toFixed(1)});
+float depth = mod(beadCenter.z - (${float(TUNNEL.far)}) + uTravel, ${float(TUNNEL.length)}) + (${float(TUNNEL.far)});
 beadCenter.z = mix(beadCenter.z, depth, uFlight);
-beadSize *= mix(1.0, smoothstep(${TUNNEL.far.toFixed(1)}, ${(TUNNEL.far + 5).toFixed(1)}, depth), uFlight);
+beadSize *= mix(1.0, smoothstep(${float(TUNNEL.far)}, ${float(TUNNEL.far + 5)}, depth), uFlight);
 `;
 
 const life = /* glsl */ `
@@ -103,7 +153,7 @@ const after = (chunk: string, code: string): Patch => [chunk, `#include <${chunk
 
 export const vertexPatches: readonly Patch[] = [
   after("common", declarations + markings),
-  ["beginnormal_vertex", flight + tunnelRide + life + color + orientation],
+  ["beginnormal_vertex", flight + gait + tunnelRide + life + color + orientation],
   ["begin_vertex", "vec3 transformed = beadCenter + beadBasis * (position * beadSize);"],
 ];
 

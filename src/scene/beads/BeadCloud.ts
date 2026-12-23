@@ -4,6 +4,7 @@ import { forms } from "../forms/index.ts";
 import type { FormName } from "../forms/index.ts";
 import type { Frame, View } from "../frame.ts";
 import { clamp, Eased } from "../math.ts";
+import type { BodyState } from "../rig/Creature.ts";
 import { beadGeometries } from "./geometries.ts";
 import { MorphBuffers } from "./MorphBuffers.ts";
 import { SkinMaterial } from "./SkinMaterial.ts";
@@ -101,14 +102,15 @@ export class BeadCloud {
 
   /** The pointer is given in the coordinates of the mesh. */
   update(
-    { step, time, scroll, pointer }: Frame,
+    { step, time, scroll, rush, pointer }: Frame,
     localPointer: { x: number; y: number },
-    pleasure: number,
+    { gait, tuck, pleasure }: BodyState,
   ): void {
     const { material } = this.mesh;
     const u = material.uniforms;
     const form = forms[this.#form];
-    this.#swell.target = form.swell;
+    // A fast scroll stirs up whatever can swell.
+    this.#swell.target = form.swell * (1 + Math.abs(rush) * 1.5);
     this.#flight.target = form.flies ? 1 : 0;
     this.#pull.target = form.reactsToPointer && pointer.active ? 1 : 0;
 
@@ -121,6 +123,8 @@ export class BeadCloud {
     u.uFade.value = this.#fade.step(step);
     u.uPointerPull.value = this.#pull.step(step);
     u.uPleasure.value = pleasure;
+    u.uGait.value.set(gait.x, gait.angle, gait.phase, gait.stride);
+    u.uTuck.value = tuck;
     u.uPointer.value.set(localPointer.x, localPointer.y);
     u.uBranch.value.set(this.#branchLeft.step(step), this.#branchRight.step(step));
     this.#updateShape(step);

@@ -99,18 +99,30 @@ export function useCue(
     if (stage !== "page") return;
 
     const frame = { layout, shot, transition };
-    // A line through the middle of the window: the block that crosses it is being read.
+    // In the sidebar the first block stands next to the hero, which opens the page.
+    const marked = [...document.querySelectorAll<HTMLElement>("[data-block]")].filter(
+      (_, index) => layout !== "sidebar" || index !== 1,
+    );
+    const sideways = layout === "reel";
+    // The block that has last crossed the middle of the window is being read. The gaps count too.
+    const findReading = () =>
+      marked.findLast((element) => {
+        const { left, top } = element.getBoundingClientRect();
+        return sideways ? left < innerWidth / 2 : top < innerHeight / 2;
+      });
+    let reading: BlockKind = "hero";
     const observer = new IntersectionObserver(
-      (entries) => {
-        const reading = entries.findLast((entry) => entry.isIntersecting)?.target as
-          | HTMLElement
-          | undefined;
-        if (reading) show(cueForBlock(reading.dataset.block as BlockKind, frame));
+      () => {
+        const kind = (findReading()?.dataset.block ?? "hero") as BlockKind;
+        if (kind === reading) return;
+        reading = kind;
+        show(cueForBlock(kind, frame));
       },
-      { rootMargin: layout === "reel" ? "0px -50% 0px -50%" : "-50% 0px -50% 0px" },
+      // Everything before the middle is inside, so a jump over many blocks is noticed as well.
+      { rootMargin: sideways ? "0px -50% 0px 100000px" : "100000px 0px -50% 0px" },
     );
     show(cueForBlock("hero", frame));
-    for (const block of document.querySelectorAll("[data-block]")) observer.observe(block);
+    for (const element of marked) observer.observe(element);
     return () => observer.disconnect();
   }, [stage, layout, shot, transition, blocks]);
 }

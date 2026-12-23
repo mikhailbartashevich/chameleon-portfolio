@@ -76,6 +76,8 @@
 
   /* Sidebar: the creature gets whatever height the words leave. */
   [data-layout="sidebar"] .hero {
+    position: sticky;
+    top: 0;
     grid-template-rows: auto minmax(0, 1fr);
     padding-bottom: 5.5rem;
   }

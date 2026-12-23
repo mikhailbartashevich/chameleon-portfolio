@@ -1,7 +1,9 @@
 import type { PointerState, View } from "../frame.ts";
 
 /** Taps on these are meant for the page and not for what is behind it. */
-const CONTROLS = "a, button, input, form";
+const CONTROLS = "a, button, input, form, .bubble";
+/** A press that moves further is a stroke or a scroll. */
+const TAP_RADIUS = 10;
 
 /** Last known position of the mouse or finger, translated to the world when asked. */
 export class Pointer {
@@ -21,13 +23,30 @@ export class Pointer {
     // A finger is only there while it touches. A mouse is always somewhere.
     const release = (event: PointerEvent) => follow(event, event.pointerType === "mouse");
     addEventListener("pointermove", (event) => follow(event, true), options);
-    addEventListener("pointerup", release, options);
-    addEventListener("pointercancel", release, options);
+    let pressed: { x: number; y: number } | null = null;
+    addEventListener(
+      "pointerup",
+      (event) => {
+        const { clientX: x, clientY: y } = event;
+        if (pressed && Math.hypot(x - pressed.x, y - pressed.y) < TAP_RADIUS) this.#taps++;
+        pressed = null;
+        release(event);
+      },
+      options,
+    );
+    addEventListener(
+      "pointercancel",
+      (event) => {
+        pressed = null;
+        release(event);
+      },
+      options,
+    );
     addEventListener(
       "pointerdown",
       (event) => {
-        if (event.target instanceof Element && event.target.closest(CONTROLS)) return;
-        this.#taps++;
+        const forPage = event.target instanceof Element && event.target.closest(CONTROLS);
+        pressed = forPage ? null : { x: event.clientX, y: event.clientY };
         follow(event, true);
       },
       options,
