@@ -1,0 +1,76 @@
+.arrival {
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  grid-template: auto 1fr auto / minmax(0, 1.75fr) minmax(0, 1fr);
+  column-gap: var(--gutter);
+  min-height: 100svh;
+  padding: 0 var(--gutter) clamp(1.5rem, 4svh, 3rem);
+}
+.arrival .masthead {
+  grid-column: 1 / -1;
+  margin-inline: calc(var(--gutter) * -1);
+}
+.arrival .perch {
+  grid-column: 1 / -1;
+  min-height: min(20rem, 34svh);
+  margin-inline: calc(var(--gutter) * -1);
+}
+.arrival .headline {
+  align-self: end;
+  font-size: min(calc(11.2cqi * var(--face)), 24svh);
+}
+.ask {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+  align-self: end;
+}
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.examples button {
+  padding: 0.35em 0.85em;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--bg);
+  font-size: 1rem;
+  transition:
+    background 0.25s,
+    color 0.25s;
+}
+.examples button:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.signals {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.composing {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  padding: 0.5em 1em;
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--bg);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .arrival {
+    grid-template: auto minmax(13rem, 1fr) auto auto / minmax(0, 1fr);
+    row-gap: 1rem;
+  }
+  .arrival .perch {
+    min-height: 13rem;
+  }
+  .arrival .headline {
+    font-size: calc(16cqi * var(--face));
+  }
+}

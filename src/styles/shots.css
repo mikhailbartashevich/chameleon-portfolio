@@ -1,0 +1,123 @@
+/*
+ * How the opening is framed. Each shot moves the perch and the words, and the scene follows the perch.
+ * The words stay above the perch.
+ */
+.hero {
+  overflow: clip;
+}
+.words {
+  position: relative;
+  z-index: 1;
+}
+
+/* Close-up: the head fills half the screen. One unit of the scene is `--unit` wide. */
+[data-shot="closeup"] .hero {
+  --unit: 27vw;
+  --eye: 46svh;
+  --snout: 43vw;
+}
+[data-shot="closeup"] .hero .perch {
+  inset: calc(var(--eye) - var(--unit) * 0.72) auto auto var(--snout);
+  width: calc(var(--unit) * 5.5);
+  height: calc(var(--unit) * 3.2);
+}
+@media (min-width: 1080px) {
+  [data-shot="closeup"] .hero .words {
+    grid-template-columns: minmax(0, 1fr);
+    align-self: end;
+    width: 44vw;
+  }
+  [data-shot="closeup"] .hero .headline {
+    max-width: none;
+    --fill: 92cqi;
+  }
+}
+@media (max-width: 1079px) {
+  [data-shot="closeup"] .hero {
+    --unit: min(56vw, 30svh);
+    --eye: 28svh;
+    --snout: 8vw;
+  }
+}
+
+/* Tiny: type as large as the screen allows, and a very small chameleon that stands on it. */
+[data-shot="tiny"] .hero {
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0;
+  padding-top: 4rem;
+}
+[data-shot="tiny"] .hero .perch {
+  position: relative;
+  inset: auto;
+  --height: min(13rem, 27svh);
+  align-self: end;
+  justify-self: start;
+  width: calc(var(--height) * 1.72);
+  height: var(--height);
+  /* The tail hangs lower than the feet, so the perch reaches into the first line. */
+  margin: 0 0 calc(var(--height) * -0.34) 4vw;
+}
+[data-shot="tiny"] .hero .words {
+  grid-template-columns: minmax(0, 1fr);
+  align-self: end;
+  width: auto;
+}
+[data-shot="tiny"] .hero .headline {
+  max-width: none;
+  --fill: 122cqi;
+  --tallest: calc(70svh / sqrt(var(--length)) * var(--face));
+  /* Keeps the letters clear of the tail behind them. */
+  -webkit-text-stroke: 0.09em var(--bg);
+  paint-order: stroke fill;
+}
+
+/* Little room and much to look at: the page repeats these facts below. */
+:is([data-shot="tiny"], [data-shot="tunnel"]) .facts {
+  display: none;
+}
+
+/* Terrain: words in the sky, the skin rolls away below them like hills. */
+[data-shot="terrain"] .hero {
+  padding-top: 7rem;
+}
+[data-shot="terrain"] .hero .perch {
+  inset: auto auto -20svh -30vw;
+  width: 160vw;
+  height: 58svh;
+}
+[data-shot="terrain"] .hero .words {
+  grid-template-columns: minmax(0, 1fr);
+  align-self: start;
+  width: auto;
+}
+[data-shot="terrain"] .hero .headline {
+  max-width: none;
+  --fill: 74cqi;
+  --tallest: calc(6svh + 4svh * var(--face));
+}
+
+/* Tunnel: everything rushes past, the words hold the middle. */
+[data-shot="tunnel"] > .masthead {
+  background: var(--bg);
+}
+[data-shot="tunnel"] .hero {
+  padding-top: 6rem;
+}
+[data-shot="tunnel"] .hero .words {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 62vw);
+  text-align: center;
+}
+[data-shot="tunnel"] .hero .headline {
+  max-width: none;
+  --fill: 104cqi;
+  --tallest: calc(60svh / sqrt(var(--length)) * var(--face));
+}
+@media (max-width: 1079px) {
+  [data-shot="tunnel"] .hero .words {
+    width: 100%;
+  }
+}

@@ -1,0 +1,58 @@
+/* Reel: the page runs sideways, as panels over a scene that moves with them. */
+.page[data-layout="reel"] {
+  padding-bottom: 0;
+}
+[data-layout="reel"] main {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 4rem);
+  height: 100svh;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+[data-layout="reel"] .hero {
+  flex: 0 0 100%;
+  height: 100svh;
+}
+[data-layout="reel"] .block:not(.hero) {
+  flex: 0 0 min(44rem, 88vw);
+  align-content: start;
+  max-height: calc(100svh - 11rem);
+  margin-bottom: 1.5rem;
+  padding: clamp(1.25rem, 2.6vw, 2.75rem);
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  border-radius: calc(var(--radius) * 1.4);
+  background: var(--surface);
+}
+[data-layout="reel"] .block:nth-child(even of :not(.hero)) {
+  align-self: end;
+  margin-bottom: 6rem;
+}
+[data-layout="reel"] .block.projects {
+  flex-basis: min(62rem, 88vw);
+}
+[data-layout="reel"] h2 {
+  font-size: calc(clamp(2rem, 3.8vw, 4rem) * (0.5 + 0.5 * var(--face)));
+}
+[data-layout="reel"] .contact .perch {
+  display: none;
+}
+[data-layout="reel"] .perch.aside {
+  position: fixed;
+  display: block;
+  inset: 0;
+}
+[data-layout="reel"] footer {
+  flex: 0 0 min(26rem, 88vw);
+  padding: 0 var(--gutter) 0 0;
+}
+@media (pointer: coarse) {
+  [data-layout="reel"] main {
+    scroll-snap-type: x mandatory;
+  }
+  [data-layout="reel"] :is(.block, footer) {
+    scroll-snap-align: center;
+  }
+}

@@ -1,0 +1,94 @@
+/* Registered, so that a change of theme is a transition and not a cut. */
+@property --bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000000;
+}
+@property --muted {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #555555;
+}
+@property --line {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #cccccc;
+}
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000000;
+}
+@property --accent-text {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #000000;
+}
+
+:root {
+  --gutter: clamp(1.25rem, 3.5vw, 4rem);
+  --gap: clamp(1.25rem, 2.2vw, 2.25rem);
+  --section: clamp(6rem, 18svh, 12rem);
+  --volume: 1;
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  background: var(--bg);
+  color: var(--ink);
+  accent-color: var(--accent);
+}
+
+:root[data-ready] {
+  transition-property: --bg, --surface, --ink, --muted, --line, --accent, --accent-text;
+  transition-duration: 0.9s;
+}
+
+:root[data-density="airy"] {
+  --gap: clamp(1.5rem, 3vw, 3rem);
+  --section: clamp(8rem, 26svh, 17rem);
+}
+:root[data-density="dense"] {
+  --gap: clamp(0.9rem, 1.4vw, 1.4rem);
+  --section: clamp(4.5rem, 11svh, 7rem);
+}
+:root[data-loudness="quiet"] {
+  --volume: 0.76;
+}
+:root[data-loudness="loud"] {
+  --volume: 1.16;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* A hand over the chameleon. */
+:root[data-petting] {
+  cursor: grab;
+}
+:root[data-petting]:active {
+  cursor: grabbing;
+}
+/* Fingers may stroke sideways. Up and down still scrolls. */
+:root {
+  touch-action: pan-y pinch-zoom;
+}

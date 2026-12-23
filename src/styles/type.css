@@ -1,0 +1,111 @@
+/* How wide a face runs, how tight it can be set and how heavy it should be. */
+:root {
+  --face: 1;
+  --tracking: -0.04em;
+  --leading: 0.94;
+  --weight: 700;
+}
+:root[data-display="editorial"] {
+  --face: 1.1;
+  --tracking: -0.045em;
+  --weight: 400;
+}
+:root[data-display="poster"] {
+  --face: 1.42;
+  --tracking: -0.015em;
+  --leading: 0.86;
+  --weight: 850;
+}
+:root[data-display="round"] {
+  --tracking: -0.025em;
+  --weight: 600;
+}
+:root[data-display="wide"] {
+  --face: 0.7;
+  --leading: 1;
+  --weight: 750;
+}
+:root[data-display="mono"] {
+  --face: 0.72;
+  --tracking: -0.07em;
+  --leading: 1.04;
+  --weight: 650;
+}
+:root[data-display="pixel"] {
+  --face: 1.35;
+  --tracking: 0;
+  --leading: 0.82;
+  --weight: 650;
+}
+
+body {
+  font: 400 clamp(1.0625rem, 0.98rem + 0.32vw, 1.25rem) / 1.5 var(--body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: var(--weight);
+  line-height: var(--leading);
+  letter-spacing: var(--tracking);
+  text-wrap: balance;
+}
+
+/*
+ * The size follows the text. `--fill` says how much of its box a headline takes, and the longest word
+ * must fit on a line. A narrow face gains less from its width than it does per word: it also adds lines.
+ * `--tallest` keeps several lines on one screen.
+ */
+.headline {
+  --fill: 102cqi;
+  --tallest: 24svh;
+  --by-length: calc(var(--fill) / sqrt(var(--length)) * sqrt(var(--face)));
+  --by-word: calc(150cqi / var(--longest) * var(--face));
+  font-size: clamp(
+    2.25rem,
+    calc(min(var(--by-length), var(--by-word), var(--tallest)) * min(1, var(--volume))),
+    15rem
+  );
+  outline: none;
+}
+
+h2 {
+  font-size: calc(clamp(2.4rem, 5.2vw, 5.5rem) * var(--volume) * (0.45 + 0.55 * var(--face)));
+}
+h3 {
+  font-size: calc(clamp(1.4rem, 2vw, 2.1rem) * (0.6 + 0.4 * var(--face)));
+  line-height: 1.05;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in oklab, currentcolor 45%, transparent);
+  transition: text-decoration-color 0.25s;
+}
+a:hover {
+  text-decoration-color: currentcolor;
+}
+
+:is(a, button, input):focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

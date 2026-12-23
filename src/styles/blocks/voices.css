@@ -1,0 +1,24 @@
+/* Someone else's words, and mine at length. */
+.quote blockquote {
+  font-family: var(--display);
+  font-weight: min(var(--weight), 600);
+  font-size: calc(clamp(1.5rem, 2.9vw, 3rem) * (0.6 + 0.4 * var(--face)));
+  line-height: 1.16;
+  letter-spacing: calc(var(--tracking) / 2);
+  text-wrap: pretty;
+}
+.quote figcaption {
+  color: var(--muted);
+}
+[data-layout="bento"] .quote blockquote {
+  font-size: clamp(1.25rem, 1.7vw, 1.75rem);
+}
+
+.article-link {
+  font-size: clamp(1.3rem, 2vw, 2rem);
+  line-height: 1.25;
+}
+.article .detail {
+  max-width: 56ch;
+  color: var(--muted);
+}

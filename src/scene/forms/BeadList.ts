@@ -1,0 +1,43 @@
+export type Vec3 = readonly [x: number, y: number, z: number];
+
+export const PART = { body: 0, branch: 1, dark: 2 } as const;
+export type Part = (typeof PART)[keyof typeof PART];
+
+/** Where each value sits in the packed array that goes to the GPU. */
+export const BEAD = { position: 0, normal: 3, size: 6, order: 7, part: 8, stride: 9 } as const;
+
+export interface Bead {
+  position: Vec3;
+  /** Does not need to be a unit vector. */
+  normal: Vec3;
+  size: number;
+  /** From 0 to 1. Color and movement reach low numbers first. */
+  order?: number;
+  part?: Part;
+}
+
+export class BeadList {
+  readonly #values: number[] = [];
+
+  get length(): number {
+    return this.#values.length / BEAD.stride;
+  }
+
+  add({ position, normal, size, order = 0, part = PART.body }: Bead): void {
+    const [x, y, z] = normal;
+    const length = Math.hypot(x, y, z) || 1;
+    this.#values.push(...position, x / length, y / length, z / length, size, order, part);
+  }
+
+  /** Copies the beads into an array for exactly `count` of them. Spare beads get no size. */
+  pack(count: number): Float32Array {
+    const packed = new Float32Array(count * BEAD.stride);
+    for (let i = 0; i < count; i++) {
+      const source = (i % this.length) * BEAD.stride;
+      const target = i * BEAD.stride;
+      for (let k = 0; k < BEAD.stride; k++) packed[target + k] = this.#values[source + k] ?? 0;
+      if (i >= this.length) packed[target + BEAD.size] = 0;
+    }
+    return packed;
+  }
+}

@@ -1,0 +1,16 @@
+.notes {
+  display: grid;
+  gap: var(--gap);
+}
+.about[data-variant="statement"] .notes p:first-child {
+  font-size: clamp(1.35rem, 2.1vw, 2.1rem);
+  line-height: 1.32;
+}
+.about .notes p {
+  max-width: 62ch;
+}
+@media (min-width: 700px) {
+  .about[data-variant="columns"] .notes {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  }
+}

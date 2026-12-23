@@ -1,0 +1,82 @@
+.items img {
+  border-radius: calc(var(--radius) * 0.8);
+}
+.items a {
+  text-decoration: none;
+}
+.items a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 0.05em;
+}
+.items li {
+  position: relative;
+  display: grid;
+  gap: 0.6rem;
+  align-content: start;
+}
+/* The whole item is a target for the pointer, the name alone is the link. */
+.items h3 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.items :is(.detail, .stack) {
+  color: var(--muted);
+}
+
+[data-variant="cards"] .items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: clamp(0.75rem, 1.4vw, 1.25rem);
+}
+[data-variant="cards"] .items li {
+  padding: clamp(1.1rem, 1.8vw, 1.75rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--bg);
+  transition: border-color 0.3s;
+}
+[data-variant="cards"] .items li:hover {
+  border-color: var(--accent-text);
+}
+[data-variant="cards"] .stack {
+  align-self: end;
+}
+
+[data-variant="index"] .items li {
+  padding-block: calc(var(--gap) * 0.8);
+  border-top: 1px solid var(--line);
+}
+[data-variant="index"] .items :is(img, .detail) {
+  display: none;
+}
+[data-variant="index"] .items h3 {
+  font-size: calc(clamp(1.8rem, 3.6vw, 3.8rem) * (0.55 + 0.45 * var(--face)));
+  transition: translate 0.5s var(--out);
+}
+[data-variant="index"] .items li:hover h3 {
+  translate: 0.35em;
+}
+
+[data-variant="spotlight"] .items {
+  display: grid;
+  gap: calc(var(--gap) * 1.4);
+}
+[data-variant="spotlight"] .items li:first-child h3 {
+  font-size: calc(clamp(2.4rem, 5.4vw, 6rem) * (0.45 + 0.55 * var(--face)));
+}
+[data-variant="spotlight"] .items li:first-child .line {
+  font-size: 1.35em;
+}
+[data-variant="spotlight"] .items li:not(:first-child) {
+  padding-top: var(--gap);
+  border-top: 1px solid var(--line);
+}
+@media (min-width: 900px) {
+  [data-layout="bento"] [data-variant="spotlight"] .items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  [data-layout="bento"] [data-variant="spotlight"] .items li:first-child {
+    grid-column: 1 / -1;
+  }
+}

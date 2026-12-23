@@ -1,0 +1,16 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "mikhail",
+  "compatibility_date": "2026-12-17",
+  "main": "./worker/index.ts",
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    { "name": "PAGE_LIMITER", "namespace_id": "4201", "simple": { "limit": 6, "period": 60 } },
+    { "name": "TALK_LIMITER", "namespace_id": "4202", "simple": { "limit": 12, "period": 60 } }
+  ],
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "observability": { "enabled": true }
+}

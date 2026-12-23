@@ -1,0 +1,26 @@
+.contact h2 {
+  max-width: 14ch;
+  font-size: calc(clamp(3rem, 8.4vw, 9rem) * min(1, var(--volume)) * (0.35 + 0.65 * var(--face)));
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.actions a + a {
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.contact .perch {
+  height: min(56svh, 80vw);
+  margin-inline: calc(var(--gutter) * -1);
+}
+:is([data-layout="sidebar"], [data-layout="bento"]) .contact h2 {
+  font-size: calc(clamp(2.4rem, 5vw, 5rem) * (0.45 + 0.55 * var(--face)));
+}
+@media (min-width: 900px) {
+  :is([data-layout="sidebar"], [data-layout="bento"]) .contact .perch {
+    display: none;
+  }
+}

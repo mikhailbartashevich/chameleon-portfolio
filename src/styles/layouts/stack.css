@@ -1,0 +1,55 @@
+/* Stack: full-screen cards in flat colors. Each one slides over the last. */
+:root {
+  /* Kept apart, so that a card can trade ink for paper without a circular reference. */
+  --page-bg: var(--bg);
+  --page-ink: var(--ink);
+  --page-accent: var(--accent);
+  --page-on-accent: var(--on-accent);
+}
+
+[data-layout="stack"] .block {
+  position: sticky;
+  top: calc(var(--overhang, 0px) * -1);
+  min-height: 100svh;
+}
+[data-layout="stack"] .block:not(.hero) {
+  align-content: center;
+  padding-block: clamp(4rem, 12svh, 8rem) clamp(7rem, 16svh, 10rem);
+  border-radius: calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;
+  background: var(--bg);
+  color: var(--ink);
+  --muted: var(--ink);
+  --line: color-mix(in oklab, var(--ink) 35%, transparent);
+}
+[data-layout="stack"] .block:nth-child(3n + 2) {
+  --bg: var(--page-accent);
+  --surface: var(--page-accent);
+  --ink: var(--page-on-accent);
+  --accent-text: var(--page-on-accent);
+  --accent: var(--page-on-accent);
+  --on-accent: var(--page-accent);
+}
+[data-layout="stack"] .block:nth-child(3n) {
+  --bg: var(--page-ink);
+  --surface: var(--page-ink);
+  --ink: var(--page-bg);
+  --accent-text: var(--page-bg);
+  --accent: var(--page-bg);
+  --on-accent: var(--page-ink);
+}
+[data-layout="stack"] .block:not(.hero) h2 {
+  max-width: 16ch;
+  font-size: calc(clamp(2.8rem, 9vw, 9rem) * (0.35 + 0.65 * var(--face)));
+}
+[data-layout="stack"] .contact .perch {
+  display: none;
+}
+[data-layout="stack"] footer {
+  position: relative;
+  z-index: 1;
+  padding-block: 2rem 6rem;
+  background: var(--bg);
+}
+.page[data-layout="stack"] {
+  padding-bottom: 0;
+}

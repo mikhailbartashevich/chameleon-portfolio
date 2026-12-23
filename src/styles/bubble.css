@@ -1,0 +1,60 @@
+/* The words of the chameleon, in its own color. The scene decides where they are. */
+.bubble {
+  position: fixed;
+  z-index: 6;
+  left: 0;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  width: min(21rem, calc(100vw - 2rem));
+  padding: 1rem 1.1rem;
+  border-radius: calc(var(--radius) + 8px);
+  background: var(--page-ink);
+  color: var(--page-bg);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+
+  --surface: color-mix(in oklab, var(--page-bg) 12%, var(--page-ink));
+  --line: color-mix(in oklab, var(--page-bg) 30%, var(--page-ink));
+  --muted: color-mix(in oklab, var(--page-bg) 78%, var(--page-ink));
+  --accent-text: var(--page-bg);
+}
+.bubble[hidden] {
+  display: none;
+}
+/* Out of sight, it speaks from above the form at the bottom. */
+.bubble:not([data-anchored]) {
+  inset: auto 1rem 6rem auto;
+}
+.bubble p {
+  max-height: 40svh;
+  overflow-y: auto;
+}
+.aside-action {
+  justify-self: start;
+  color: var(--muted);
+  font-size: 1rem;
+  text-decoration: underline;
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+}
+.aside-action:hover {
+  color: inherit;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bubble {
+    animation: speak 0.35s var(--out);
+  }
+  .thinking::after {
+    content: "…";
+    animation: blink 1.1s steps(2, jump-none) infinite;
+  }
+}
+@keyframes speak {
+  from {
+    opacity: 0;
+    scale: 0.92;
+  }
+}

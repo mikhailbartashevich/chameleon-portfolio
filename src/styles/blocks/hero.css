@@ -1,0 +1,124 @@
+.hero {
+  position: relative;
+  min-height: 100svh;
+  /* The form at the bottom of the window stays clear of the words. */
+  padding-block: 6rem 6.25rem;
+}
+.hero .perch {
+  position: absolute;
+  inset: 5rem 0 auto auto;
+  width: 58vw;
+  height: 58svh;
+}
+.words {
+  container-type: inline-size;
+  display: grid;
+  gap: clamp(1.25rem, 3svh, 2.25rem);
+  align-self: end;
+}
+.lede {
+  max-width: 34ch;
+  font-size: clamp(1.2rem, 1.7vw, 1.65rem);
+  line-height: 1.36;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 3rem;
+}
+.facts dt {
+  color: var(--muted);
+}
+.signature {
+  font-family: var(--display);
+  font-size: 1.6em;
+}
+.prompt {
+  color: var(--accent-text);
+  font-family: ui-monospace, monospace;
+}
+.caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  background: currentcolor;
+  vertical-align: text-bottom;
+}
+
+@media (min-width: 1080px) {
+  /* Poster: the headline takes the whole width, the creature sits above it. */
+  .hero[data-variant="poster"] .words {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .hero[data-variant="poster"] .headline {
+    grid-column: 1 / -1;
+    max-width: 84cqi;
+    --fill: 56cqi;
+  }
+  .hero[data-variant="poster"] .perch {
+    top: 4.25rem;
+    width: 52vw;
+    height: 44svh;
+  }
+  .hero:not([data-variant="poster"]) .words {
+    width: 50vw;
+    align-self: center;
+  }
+  .hero:not([data-variant="poster"]) .perch {
+    inset: 14svh 0 auto auto;
+    width: 46vw;
+    height: 72svh;
+  }
+  .hero[data-variant="split"] .words {
+    align-self: end;
+  }
+
+  /* Sidebar: the creature gets whatever height the words leave. */
+  [data-layout="sidebar"] .hero {
+    grid-template-rows: auto minmax(0, 1fr);
+    padding-bottom: 5.5rem;
+  }
+  [data-layout="sidebar"] .hero .words {
+    grid-template-columns: minmax(0, 1fr);
+    width: auto;
+    align-self: start;
+  }
+  [data-layout="sidebar"] .hero .headline {
+    max-width: none;
+    --fill: 90cqi;
+  }
+  [data-layout="sidebar"] .hero .facts {
+    display: none;
+  }
+  [data-layout="sidebar"] .hero .perch {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    width: auto;
+    height: auto;
+  }
+}
+
+[data-layout="bento"] .hero {
+  align-content: stretch;
+  min-height: calc(100svh - 6rem);
+  padding-block: 1.5rem;
+}
+
+@media (min-width: 641px) and (max-width: 1079px) {
+  .hero .headline {
+    --fill: 72cqi;
+  }
+}
+
+@media (max-width: 1079px) {
+  .hero .perch {
+    inset: 4.5rem 0 auto;
+    width: 100%;
+    height: 40svh;
+  }
+  .hero {
+    padding-top: calc(4.5rem + 42svh);
+  }
+}

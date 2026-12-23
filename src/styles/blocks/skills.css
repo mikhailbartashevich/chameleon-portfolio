@@ -1,0 +1,23 @@
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+}
+[data-variant="tags"] .skill-list {
+  gap: 0.5rem;
+}
+[data-variant="tags"] .skill-list li {
+  padding: 0.35em 0.85em;
+  border: 1px solid var(--line);
+  border-radius: calc(var(--radius) + 4px);
+}
+[data-variant="flow"] .skill-list {
+  gap: 0 0.5em;
+  font: var(--weight) clamp(1.5rem, 2.9vw, 3rem) / 1.2 var(--display);
+  letter-spacing: var(--tracking);
+}
+[data-variant="flow"] .skill-list li:not(:last-child)::after {
+  content: ",";
+}
+[data-variant="flow"] .skill-list li:nth-child(3n + 1) {
+  color: var(--accent-text);
+}
