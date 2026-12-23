@@ -12,29 +12,72 @@
   scrollbar-width: none;
 }
 [data-layout="reel"] .hero {
-  flex: 0 0 100%;
+  /* A little of the next panel shows that the page goes on to the side. */
+  flex: 0 0 calc(100% - clamp(2.5rem, 7vw, 7rem));
   height: 100svh;
 }
 [data-layout="reel"] .block:not(.hero) {
   flex: 0 0 min(44rem, 88vw);
   align-content: start;
-  max-height: calc(100svh - 11rem);
+  max-height: calc(100svh - 10.5rem);
   margin-bottom: 1.5rem;
   padding: clamp(1.25rem, 2.6vw, 2.75rem);
   overflow: hidden auto;
   scrollbar-width: thin;
   border-radius: calc(var(--radius) * 1.4);
   background: var(--surface);
+  color: var(--ink);
 }
 [data-layout="reel"] .block:nth-child(even of :not(.hero)) {
   align-self: end;
   margin-bottom: 6rem;
 }
-[data-layout="reel"] .block.projects {
-  flex-basis: min(62rem, 88vw);
+/* Whatever is long grows sideways, with the page. */
+@media (min-width: 900px) and (min-height: 620px) {
+  [data-layout="reel"] .block:is(.projects, .experience) {
+    flex-basis: auto;
+  }
+  [data-layout="reel"] .items {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 21rem;
+    grid-template-columns: none;
+  }
+  [data-layout="reel"] .roles {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 22rem;
+    align-items: start;
+    gap: calc(var(--gap) * 1.6);
+  }
+}
+/* There is no room beside a name here, so it stands above its role. */
+[data-layout="reel"] [data-variant="names"] .roles li {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  padding-block: calc(var(--gap) * 0.5) 0;
+  border-top: 2px solid var(--line);
+}
+[data-layout="reel"] [data-variant="names"] .roles h3 {
+  display: block;
+  grid-row: auto;
+  font-size: calc(clamp(2rem, 3.4vw, 3.4rem) * (0.4 + 0.6 * var(--face)));
+}
+[data-layout="reel"] [data-variant="names"] [data-same-company] h3 {
+  opacity: 0.35;
+}
+@media (max-width: 899px) {
+  /* The words stay in the middle of the scene, and the next panel lies over the edge. */
+  [data-layout="reel"] .hero {
+    flex-basis: 100%;
+    margin-right: -2.25rem;
+  }
 }
 [data-layout="reel"] h2 {
   font-size: calc(clamp(2rem, 3.8vw, 4rem) * (0.5 + 0.5 * var(--face)));
+}
+[data-layout="reel"] .contact h2 {
+  font-size: calc(clamp(3rem, 8vw, 8rem) * (0.5 + 0.5 * var(--face)));
 }
 [data-layout="reel"] .contact .perch {
   display: none;

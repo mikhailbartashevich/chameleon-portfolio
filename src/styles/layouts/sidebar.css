@@ -1,0 +1,73 @@
+/* Sidebar: the introduction stays on a dark half, the rest passes by. */
+@media (min-width: 1080px) {
+  /* The scene lies between the page and the root, so only the root can color what is behind it. */
+  :root:has([data-layout="sidebar"]) {
+    --split: calc((100vw - var(--gutter)) * 0.46 + var(--gutter) * 0.35);
+    background: linear-gradient(90deg, var(--ink) var(--split), var(--bg) 0);
+  }
+  [data-layout="sidebar"] main {
+    display: grid;
+    grid-template: repeat(var(--rows), auto) / minmax(0, 46fr) minmax(0, 54fr);
+    column-gap: var(--gutter);
+  }
+  [data-layout="sidebar"] > .masthead p {
+    color: var(--bg);
+  }
+  [data-layout="sidebar"] > .masthead p span {
+    color: color-mix(in oklab, var(--bg) 72%, var(--ink));
+  }
+  [data-layout="sidebar"] .hero {
+    grid-row: 1 / -1;
+    position: sticky;
+    top: 0;
+    align-self: start;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100svh;
+    padding: 5.5rem 0 2rem var(--gutter);
+    color: var(--bg);
+  }
+  [data-layout="sidebar"] .hero .words {
+    grid-template-columns: minmax(0, 1fr);
+    width: auto;
+    align-self: start;
+    padding-right: var(--gutter);
+  }
+  [data-layout="sidebar"] .hero .headline {
+    max-width: none;
+    --fill: 80cqi;
+  }
+  [data-layout="sidebar"] .hero .facts {
+    display: none;
+  }
+  [data-layout="sidebar"] .hero .perch {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    width: auto;
+    height: auto;
+    margin-left: calc(var(--gutter) * -0.5);
+  }
+  [data-layout="sidebar"] .block:not(.hero) {
+    grid-column: 2;
+    padding-left: 0;
+    padding-block: calc(var(--section) / 2);
+  }
+  [data-layout="sidebar"] footer {
+    grid-column: 2;
+    padding-left: 0;
+  }
+  [data-layout="sidebar"] .block:nth-child(2) {
+    padding-top: 6.5rem;
+  }
+  /* The form that changes the page belongs to the part that is read. */
+  [data-layout="sidebar"] .dock {
+    left: calc((100vw + var(--split)) / 2);
+  }
+}
+@media (max-width: 1079px) {
+  [data-layout="sidebar"] main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--section);
+  }
+}

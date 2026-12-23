@@ -35,14 +35,14 @@ THEME
 BLOCKS
 {"t":"hero","variant":"${one(["poster", "split", "terminal", "letter"])}","headline":"up to 12 words","lede":"1-2 sentences"}
 {"t":"about","variant":"${one(["columns", "statement"])}","title":"","notes":["note ids, 1-3"]}
-{"t":"experience","variant":"${one(["ledger", "strata", "story"])}","title":"","note":"optional","roles":["role ids, newest first"]}
+{"t":"experience","variant":"${one(["ledger", "strata", "story", "names"])}","title":"","note":"optional","roles":["role ids, newest first"]}
 {"t":"projects","variant":"${one(["cards", "index", "spotlight"])}","title":"","note":"optional","projects":["project ids, best match first"]}
 {"t":"skills","variant":"${one(["flow", "tags"])}","title":"","skills":["skill ids"]}
 {"t":"quote"}
 {"t":"article","title":""}
 {"t":"contact","title":"","note":"optional"}
 - terminal suits engineers, letter suits quiet moods.
-- ledger is a scannable table for someone short on time. strata draws time as bars. story is prose.
+- ledger is a scannable table for someone short on time. strata draws time as bars. story is prose. names sets each company in huge type, for bold moods.
 
 WORDS
 - The headline says something true and concrete about what he does, in plain words the visitor would enjoy. Good: "I make big codebases readable." "Quiet interfaces, sturdy code." Bad: slogans, puns on the vibe, "backend", anything about being the best.

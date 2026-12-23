@@ -1,19 +1,19 @@
-import { useEffect, useEffectEvent } from "react";
+import { useEffectEvent, useLayoutEffect } from "react";
 import { shotOf } from "../../shared/page/shot.ts";
 import type { Block, BlockKind, Theme } from "../../shared/page/spec.ts";
 import type { Stage as AppStage } from "../app/useComposer.ts";
 import type { FormName } from "./forms/index.ts";
 import type { Cue } from "./Stage.ts";
 
-/** Lively forms for work, a quiet one for words, and the chameleon to say hello and goodbye. */
+/** An eye that reads along with the words, a mosaic of the projects, and the chameleon to say hello and goodbye. */
 const FORM_FOR: Record<BlockKind, FormName> = {
   hero: "chameleon",
-  about: "orb",
+  about: "eye",
   experience: "helix",
-  projects: "wave",
-  skills: "orb",
-  quote: "orb",
-  article: "orb",
+  projects: "mosaic",
+  skills: "eye",
+  quote: "eye",
+  article: "eye",
   contact: "chameleon",
 };
 type Branch = Cue["branch"];
@@ -58,7 +58,9 @@ function backdropCue(kind: BlockKind, frame: Frame, perch: HTMLElement): Cue {
       branch: "none",
       fade: FADE.board,
     };
-  const form = opening === "chameleon" ? FORM_FOR[kind] : opening;
+  // Panels would hide most of a picture, so projects get rolling skin instead.
+  const own = kind === "projects" ? "wave" : FORM_FOR[kind];
+  const form = opening === "chameleon" ? own : opening;
   return { form, perch, branch: "both", fade: FADE.strip };
 }
 
@@ -93,7 +95,9 @@ export function useCue(
 ): void {
   const show = useEffectEvent(play);
 
-  useEffect(() => {
+  // Not a plain effect: React holds those back until a view transition is over, and the skin would
+  // stay on top of the new page.
+  useLayoutEffect(() => {
     if (stage === "arrival") show(cueAt("chameleon", findPerch("arrival")));
     if (stage === "composing") show(cueAt(transition, null));
     if (stage !== "page") return;

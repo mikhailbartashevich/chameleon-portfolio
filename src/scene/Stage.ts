@@ -10,6 +10,8 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import type { Theme } from "../../shared/page/spec.ts";
 import { BeadCloud } from "./beads/BeadCloud.ts";
 import type { Surroundings } from "./beads/BeadCloud.ts";
+import type { Subject } from "./beads/Picture.ts";
+import type { Form } from "./forms/form.ts";
 import { forms } from "./forms/index.ts";
 import type { FormName } from "./forms/index.ts";
 import type { Frame, View } from "./frame.ts";
@@ -106,7 +108,7 @@ export class Stage {
     this.#renderer.toneMapping = NeutralToneMapping;
     this.#camera.position.z = CAMERA.distance;
     this.#resolution = new Resolution(quality.pixelRatio);
-    this.#beads = new BeadCloud(quality.beads);
+    this.#beads = new BeadCloud(quality.beads, this.#wake);
     this.#body.add(this.#beads.mesh, this.#creature.group);
     this.#scene.add(this.#body, this.#lighting.group);
     this.#scene.environment = this.#bakeReflections();
@@ -134,6 +136,11 @@ export class Stage {
     this.#beads.surround(cue);
     this.#beads.become(cue.form, this.#view());
     this.#wake();
+  }
+
+  /** Puts a project on the mosaic. */
+  depict(subject: Subject): void {
+    this.#beads.depict(subject);
   }
 
   /** Tells the chameleon whether it is in a conversation. */
@@ -183,7 +190,7 @@ export class Stage {
     this.#request = 0;
     if (!this.#theme) return;
     const frame = this.#nextFrame(now, this.#theme);
-    const form = forms[this.#cue.form];
+    const form: Form = forms[this.#cue.form];
 
     this.#placement.update(form, this.#cue.perch, frame);
     const pointer = this.#placement.toLocal(frame.pointer.x, frame.pointer.y, frame.view);

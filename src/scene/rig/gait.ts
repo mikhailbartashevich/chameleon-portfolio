@@ -15,9 +15,6 @@ export const GAIT = {
 /** Distance covered in one cycle. With any other number the feet would slide. */
 export const CYCLE = (2 * GAIT.reach) / GAIT.planted;
 
-/** How a pulled in tail is held: turned up behind the body and curled tighter. */
-export const TUCK = { angle: 2.3, scale: 0.6 } as const;
-
 /** Where the chameleon is on its branch and what its legs are doing. */
 export interface Gait {
   /** Distance from the middle of the perch. */

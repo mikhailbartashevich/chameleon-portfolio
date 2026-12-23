@@ -1,0 +1,33 @@
+/* Parts of a page that trade paper for accent or ink. Every token inside follows. */
+:root {
+  /* Kept apart, so that a part can trade colors without a circular reference. */
+  --page-bg: var(--bg);
+  --page-ink: var(--ink);
+  --page-accent: var(--accent);
+  --page-on-accent: var(--on-accent);
+}
+
+[data-layout="stack"] .block:nth-child(3n + 2),
+[data-layout="bento"] :is(.contact, .projects > h2),
+[data-layout="reel"] .contact {
+  --bg: var(--page-accent);
+  --surface: var(--page-accent);
+  --ink: var(--page-on-accent);
+  --muted: var(--page-on-accent);
+  --line: color-mix(in oklab, var(--page-on-accent) 40%, transparent);
+  --accent-text: var(--page-on-accent);
+  --accent: var(--page-on-accent);
+  --on-accent: var(--page-accent);
+}
+[data-layout="stack"] .block:nth-child(3n),
+[data-layout="bento"] :is(.skills, .quote),
+[data-layout="reel"] .quote {
+  --bg: var(--page-ink);
+  --surface: var(--page-ink);
+  --ink: var(--page-bg);
+  --muted: color-mix(in oklab, var(--page-bg) 80%, var(--page-ink));
+  --line: color-mix(in oklab, var(--page-bg) 35%, transparent);
+  --accent-text: var(--page-bg);
+  --accent: var(--page-bg);
+  --on-accent: var(--page-ink);
+}

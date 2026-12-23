@@ -98,7 +98,7 @@ export const Block = z.discriminatedUnion("t", [
   }),
   z.object({
     t: z.literal("experience"),
-    variant: pick(["ledger", "strata", "story"], "ledger"),
+    variant: pick(["ledger", "strata", "story", "names"], "ledger"),
     title,
     note,
     roles: ids<RoleId>(roles, 7),

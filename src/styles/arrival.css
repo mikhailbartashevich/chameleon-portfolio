@@ -50,16 +50,37 @@
   font-size: 1rem;
 }
 
+/* The wish of the visitor lies on the skin like a sticker. */
 .composing {
   position: fixed;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  padding: 0.5em 1em;
-  border-radius: calc(var(--radius) + 4px);
-  background: var(--bg);
-  color: var(--ink);
-  font-weight: 600;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  container-type: inline-size;
+  padding: var(--gutter);
+  text-align: center;
+}
+.wish {
+  max-width: 92vw;
+  font-family: var(--display);
+  font-weight: var(--weight);
+  /* As large as the longest word allows, and never higher than the window, however the lines break. */
+  font-size: clamp(
+    2rem,
+    calc(
+      min(
+        128vw / var(--longest) * var(--face),
+        max(78svh / var(--words), min(62vw, 108svh) / sqrt(var(--length)) * sqrt(var(--face)))
+      )
+    ),
+    22rem
+  );
+  line-height: var(--leading);
+  letter-spacing: var(--tracking);
+  text-wrap: balance;
+  -webkit-text-stroke: 0.14em var(--bg);
+  paint-order: stroke fill;
 }
 
 @media (max-width: 860px) {

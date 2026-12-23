@@ -1,12 +1,4 @@
 /* Stack: full-screen cards in flat colors. Each one slides over the last. */
-:root {
-  /* Kept apart, so that a card can trade ink for paper without a circular reference. */
-  --page-bg: var(--bg);
-  --page-ink: var(--ink);
-  --page-accent: var(--accent);
-  --page-on-accent: var(--on-accent);
-}
-
 [data-layout="stack"] .block {
   position: sticky;
   top: calc(var(--overhang, 0px) * -1);
@@ -18,24 +10,6 @@
   border-radius: calc(var(--radius) * 2) calc(var(--radius) * 2) 0 0;
   background: var(--bg);
   color: var(--ink);
-  --muted: var(--ink);
-  --line: color-mix(in oklab, var(--ink) 35%, transparent);
-}
-[data-layout="stack"] .block:nth-child(3n + 2) {
-  --bg: var(--page-accent);
-  --surface: var(--page-accent);
-  --ink: var(--page-on-accent);
-  --accent-text: var(--page-on-accent);
-  --accent: var(--page-on-accent);
-  --on-accent: var(--page-accent);
-}
-[data-layout="stack"] .block:nth-child(3n) {
-  --bg: var(--page-ink);
-  --surface: var(--page-ink);
-  --ink: var(--page-bg);
-  --accent-text: var(--page-bg);
-  --accent: var(--page-bg);
-  --on-accent: var(--page-ink);
 }
 [data-layout="stack"] .block:not(.hero) h2 {
   max-width: 16ch;
@@ -52,4 +26,10 @@
 }
 .page[data-layout="stack"] {
   padding-bottom: 0;
+}
+/* The last card is one very large goodbye. */
+[data-layout="stack"] .block.contact h2 {
+  max-width: none;
+  margin-bottom: 0.12em;
+  font-size: clamp(3.4rem, calc(140vw / var(--length) * var(--face)), 52svh);
 }

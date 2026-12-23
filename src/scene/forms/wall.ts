@@ -7,7 +7,8 @@ import { onGrid } from "./shapes.ts";
 type Order = (u: number, v: number) => number;
 
 /** Skin seen from very close. Covers the screen while the next page is made. */
-const createWall = (order: Order): Form => ({
+const createWall = (order: Order, opens: Form["opens"] = "forward"): Form => ({
+  opens,
   build(count) {
     const beads = new BeadList();
     const columns = Math.ceil(Math.sqrt(count * 1.8));
@@ -36,8 +37,8 @@ const createWall = (order: Order): Form => ({
 
 /** From left to right, like a page being turned. */
 export const sweep = createWall((u) => u + 0.5);
-/** From the edges to the middle, like a closing eye. */
-export const iris = createWall((u, v) => 1 - Math.hypot(u, v) * Math.SQRT2);
+/** From the edges to the middle, like a closing eye, which then opens from the middle. */
+export const iris = createWall((u, v) => 1 - Math.hypot(u, v) * Math.SQRT2, "backward");
 /** From the top down, each column at its own pace. */
 export const rain = createWall((u, v) => {
   const delay = Math.abs(Math.sin(Math.round(u * 60) * 12.9898));

@@ -1,6 +1,6 @@
 .contact h2 {
-  max-width: 14ch;
-  font-size: calc(clamp(3rem, 8.4vw, 9rem) * min(1, var(--volume)) * (0.35 + 0.65 * var(--face)));
+  margin-bottom: 0.1em;
+  font-size: clamp(3rem, calc(132vw / var(--length) * var(--face)), 13rem);
 }
 .actions {
   display: flex;
@@ -16,11 +16,15 @@
   height: min(56svh, 80vw);
   margin-inline: calc(var(--gutter) * -1);
 }
-:is([data-layout="sidebar"], [data-layout="bento"]) .contact h2 {
-  font-size: calc(clamp(2.4rem, 5vw, 5rem) * (0.45 + 0.55 * var(--face)));
+/* A tile would hide it, and beside a sticky hero it is already in sight. */
+[data-layout="bento"] .contact .perch {
+  display: none;
 }
-@media (min-width: 900px) {
-  :is([data-layout="sidebar"], [data-layout="bento"]) .contact .perch {
+@media (min-width: 1080px) {
+  [data-layout="sidebar"] .contact .perch {
     display: none;
   }
+}
+[data-layout="sidebar"] .contact h2 {
+  font-size: calc(clamp(2.4rem, 6.4vw, 7rem) * (0.45 + 0.55 * var(--face)));
 }

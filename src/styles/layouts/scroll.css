@@ -1,0 +1,19 @@
+/* Scroll: one wide story, with the 3D form beside the text. */
+[data-layout="scroll"] main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--section);
+}
+@media (min-width: 1080px) {
+  [data-layout="scroll"] .perch.aside {
+    position: fixed;
+    display: block;
+    top: 12svh;
+    right: 2vw;
+    width: 33vw;
+    height: 76svh;
+  }
+  [data-layout="scroll"] .block:not(.hero, .contact) {
+    margin-right: 37vw;
+  }
+}

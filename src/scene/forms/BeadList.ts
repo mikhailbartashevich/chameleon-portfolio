@@ -4,7 +4,7 @@ export type Vec3 = readonly [x: number, y: number, z: number];
  * What a bead belongs to, so the shader can move it. Legs come in the order near front, far front,
  * near hind, far hind. A bead of the tail adds its place along the tail, from 0 to 1.
  */
-export const PART = { body: 0, branch: 1, dark: 2, leg: 3, tail: 7 } as const;
+export const PART = { body: 0, branch: 1, dark: 2, leg: 3, tail: 7, iris: 9, glint: 10 } as const;
 
 /** Where each value sits in the packed array that goes to the GPU. */
 export const BEAD = { position: 0, normal: 3, size: 6, order: 7, part: 8, stride: 9 } as const;

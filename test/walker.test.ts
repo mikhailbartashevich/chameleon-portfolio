@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toBody, toBranch } from "../src/scene/rig/gait.ts";
-import { Tail } from "../src/scene/rig/Tail.ts";
+import { JOINTS, restLine, Tail } from "../src/scene/rig/Tail.ts";
 import { Walker } from "../src/scene/rig/Walker.ts";
 
 const STEP = 1 / 60;
@@ -57,17 +57,47 @@ describe("walker", () => {
 });
 
 describe("tail", () => {
-  it("is pulled in quickly, held, and let down again", () => {
+  const still = { time: 0, stride: 0, phase: 0 };
+  const wait = (tail: Tail, seconds: number) => {
+    for (let t = 0; t < seconds; t += STEP) tail.update(STEP, still);
+  };
+  const joints = (tail: Tail) =>
+    Array.from({ length: JOINTS }, (_, i) => Array.from(tail.pose.slice(i * 3, i * 3 + 2)));
+  const lengthOf = (points: number[][]) =>
+    points.slice(1).reduce((sum, [x = 0, y = 0], i) => {
+      const [fromX = 0, fromY = 0] = points[i] ?? [];
+      return sum + Math.hypot(x - fromX, y - fromY);
+    }, 0);
+
+  it("lies where its beads were laid until it is touched", () => {
+    const [x = 0, y = 0] = joints(new Tail()).at(-1) ?? [];
+    expect(x).toBeCloseTo(restLine.at(-1)?.x ?? 0, 1);
+    expect(y).toBeCloseTo(restLine.at(-1)?.y ?? 0, 1);
+  });
+
+  it("rolls up from the tip, holds, and lets go", () => {
     const tail = new Tail();
-    const wait = (seconds: number) => {
-      for (let t = 0; t < seconds; t += STEP) tail.update(STEP);
-    };
     expect(tail.isAt({ x: 1.7, y: -1.1 })).toBe(true);
-    tail.pullIn();
-    wait(0.6);
-    expect(tail.tuck).toBeGreaterThan(0.95);
+    tail.rollUp();
+    wait(tail, 0.25);
+    const turned = (joint: number) => Math.abs(tail.pose[joint * 3 + 2] ?? 0);
+    expect(turned(JOINTS - 1)).toBeGreaterThan(0.1);
+    expect(turned(6)).toBeLessThan(turned(JOINTS - 1) / 5);
+    wait(tail, 0.6);
+    expect(tail.rolled).toBe(1);
     expect(tail.isAt({ x: 1.7, y: -1.1 })).toBe(false);
-    wait(6);
-    expect(tail.tuck).toBeLessThan(0.05);
+    wait(tail, 6);
+    expect(tail.rolled).toBe(0);
+  });
+
+  it("never stretches, and the coil is smaller and higher than at rest", () => {
+    const tail = new Tail();
+    const before = joints(tail);
+    tail.rollUp();
+    wait(tail, 1);
+    const after = joints(tail);
+    expect(lengthOf(after)).toBeCloseTo(lengthOf(before));
+    const lowest = (points: number[][]) => Math.min(...points.map(([, y = 0]) => y));
+    expect(lowest(after)).toBeGreaterThan(lowest(before) + 0.4);
   });
 });

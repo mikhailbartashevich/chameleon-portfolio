@@ -10,6 +10,7 @@ import { BlockView } from "./blocks/BlockView.tsx";
 import { useSidewaysWheel } from "./layouts/useSidewaysWheel.ts";
 import { useStackedCards } from "./layouts/useStackedCards.ts";
 import { useTilt } from "./layouts/useTilt.ts";
+import { useRetreat } from "./useRetreat.ts";
 
 interface PageProps {
   theme: Theme;
@@ -28,6 +29,7 @@ const credit = (author: string | null) =>
 export function Page({ theme, blocks, author, complete, onCompose, onTalk }: PageProps) {
   const [vibe, setVibe] = useState("");
   const main = useRef<HTMLElement>(null);
+  const dock = useRetreat();
   useSidewaysWheel(main, theme.layout === "reel");
   useTilt(main);
   useStackedCards(main, theme.layout === "stack", blocks);
@@ -56,9 +58,13 @@ export function Page({ theme, blocks, author, complete, onCompose, onTalk }: Pag
         {blocks.map((block) => (
           <BlockView key={block.t} block={block} />
         ))}
-        {complete && <footer data-block="contact">{credit(author)}</footer>}
+        {complete && (
+          <footer data-block="contact">
+            <p>{credit(author)}</p>
+          </footer>
+        )}
       </main>
-      <div className="dock">
+      <div className="dock" ref={dock}>
         <LineForm
           label="Another vibe"
           placeholder="Another vibe?"

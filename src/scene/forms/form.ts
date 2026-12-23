@@ -22,4 +22,6 @@ export interface Form {
     readonly y: number;
     readonly bead: number;
   };
+  /** How it gives the screen back: in the order it came, or the other way round. */
+  readonly opens?: "forward" | "backward";
 }

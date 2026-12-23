@@ -58,7 +58,7 @@ export const TAIL = {
 };
 
 /** The tail curls into a spiral in front of the branch. */
-function tail(): Station[] {
+export function tailStations(): Station[] {
   return Array.from({ length: TAIL.stations + 1 }, (_, i) => {
     const t = i / TAIL.stations;
     const radius = lerp(TAIL.outer, TAIL.inner, t ** 0.85);
@@ -147,7 +147,7 @@ function addBranch(beads: BeadList, pitch: number) {
 
 function assemble(pitch: number): BeadList {
   const beads = new BeadList();
-  const spine = [...TORSO, ...tail()];
+  const spine = [...TORSO, ...tailStations()];
   const alongTail = (t: number) => (t * (spine.length - 1) - TORSO.length) / TAIL.stations;
   addTube(beads, {
     stations: spine,

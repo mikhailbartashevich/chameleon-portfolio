@@ -3,6 +3,8 @@ import type { IUniform } from "three";
 import type { Theme } from "../../../shared/page/spec.ts";
 import { hexToRgb, mix } from "../../../shared/theme/color.ts";
 import { resolveTokens } from "../../../shared/theme/tokens.ts";
+import { JOINTS } from "../rig/Tail.ts";
+import type { Picture } from "./Picture.ts";
 import { fragmentPatches, patch, vertexPatches } from "./glsl.ts";
 
 /**
@@ -38,7 +40,12 @@ export class SkinMaterial extends MeshPhysicalMaterial {
     uPleasure: uniform(0),
     /** Distance walked, angle, phase and stride, see `Gait`. */
     uGait: uniform(new Vector4()),
-    uTuck: uniform(0),
+    /** Place and turn of every joint, see `Tail`. */
+    uTail: uniform(new Float32Array(JOINTS * 3)),
+    /** Who goes first in a morph: 0 by the new form, 1 by the old one, -1 by the old one backwards. */
+    uLead: uniform(0),
+    /** How much of the skin is a picture. */
+    uPictured: uniform(0),
     uBranch: uniform(new Vector2()),
     uFade: uniform(0),
     uPageColor: uniform(new Vector3()),
@@ -56,7 +63,9 @@ export class SkinMaterial extends MeshPhysicalMaterial {
 
   #worn = false;
 
-  constructor() {
+  readonly #picture: Picture;
+
+  constructor(picture: Picture) {
     super({
       ...FINISH.matte,
       iridescenceIOR: 1.6,
@@ -64,10 +73,11 @@ export class SkinMaterial extends MeshPhysicalMaterial {
       iridescenceThicknessMaximum: 520,
       clearcoatRoughness: 0.25,
     });
+    this.#picture = picture;
   }
 
   override onBeforeCompile(shader: Parameters<MeshPhysicalMaterial["onBeforeCompile"]>[0]): void {
-    Object.assign(shader.uniforms, this.uniforms);
+    Object.assign(shader.uniforms, this.uniforms, this.#picture.uniforms);
     shader.vertexShader = patch(shader.vertexShader, vertexPatches);
     shader.fragmentShader = patch(shader.fragmentShader, fragmentPatches);
   }

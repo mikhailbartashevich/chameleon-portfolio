@@ -70,6 +70,10 @@ form button:active,
   width: min(28rem, calc(100vw - 2rem));
   translate: -50%;
   font-size: 1rem;
+  transition: translate 0.6s var(--out);
+}
+.dock[data-away]:not(:focus-within) {
+  translate: -50% calc(100% + 2rem);
 }
 .dock form {
   flex: 1;

@@ -1,10 +1,12 @@
-import { useEffect, useEffectEvent, useRef } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useRef } from "react";
 import type { Block, Theme } from "../../shared/page/spec.ts";
 import type { Stage as AppStage } from "../app/useComposer.ts";
 import type { Visitor } from "../app/visitor.ts";
 import type { Audience, Cue, Stage } from "./Stage.ts";
 import type { Attention } from "./rig/Creature.ts";
+import type { Subject } from "./beads/Picture.ts";
 import { useCue } from "./useCue.ts";
+import { useSubject } from "./useSubject.ts";
 
 const FEW_CORES = 4;
 
@@ -29,7 +31,7 @@ export function SceneCanvas({
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<Stage>(undefined);
   /** What the scene should show as soon as it is ready. */
-  const wanted = useRef<{ theme: Theme; cue?: Cue }>({ theme });
+  const wanted = useRef<{ theme: Theme; cue?: Cue; subject?: Subject }>({ theme });
   const { calm, device } = visitor;
 
   const onTouched = useEffectEvent(audience.onTouched);
@@ -40,7 +42,13 @@ export function SceneCanvas({
     scene.current?.play(cue);
   });
 
-  useEffect(() => {
+  useSubject(blocks, (subject) => {
+    wanted.current.subject = subject;
+    scene.current?.depict(subject);
+  });
+
+  // Not a plain effect: React holds those back until a view transition is over.
+  useLayoutEffect(() => {
     wanted.current.theme = theme;
     scene.current?.wear(theme);
   }, [theme]);
@@ -62,6 +70,7 @@ export function SceneCanvas({
       scene.current = created;
       created.wear(wanted.current.theme);
       if (wanted.current.cue) created.play(wanted.current.cue);
+      if (wanted.current.subject) created.depict(wanted.current.subject);
     };
     start().catch((error: unknown) => console.warn("The 3D scene could not start.", error));
     return () => {

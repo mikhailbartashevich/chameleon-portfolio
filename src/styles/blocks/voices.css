@@ -10,9 +10,6 @@
 .quote figcaption {
   color: var(--muted);
 }
-[data-layout="bento"] .quote blockquote {
-  font-size: clamp(1.25rem, 1.7vw, 1.75rem);
-}
 
 .article-link {
   font-size: clamp(1.3rem, 2vw, 2rem);

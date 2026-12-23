@@ -10,20 +10,33 @@ export type Stage = "arrival" | "composing" | "page";
 
 export interface ComposerState {
   stage: Stage;
+  /** What the visitor asked for last. */
+  vibe: string;
   theme: Theme;
   blocks: readonly Block[];
   author: string | null;
   complete: boolean;
 }
 
-type Action = Update | { type: "preview"; theme: Theme } | { type: "start" } | { type: "complete" };
+type Action =
+  | Update
+  | { type: "preview"; theme: Theme }
+  | { type: "start"; vibe: string }
+  | { type: "complete" };
 
 function reduce(state: ComposerState, action: Action): ComposerState {
   switch (action.type) {
     case "preview":
       return state.stage === "arrival" ? { ...state, theme: action.theme } : state;
     case "start":
-      return { ...state, stage: "composing", blocks: [], author: null, complete: false };
+      return {
+        ...state,
+        stage: "composing",
+        vibe: action.vibe,
+        blocks: [],
+        author: null,
+        complete: false,
+      };
     case "author":
       return { ...state, author: action.author };
     case "theme":
@@ -50,6 +63,7 @@ export interface Composer extends ComposerState {
 export function useComposer(visitor: Visitor): Composer {
   const [state, dispatch] = useReducer(reduce, null, () => ({
     stage: "arrival" as const,
+    vibe: "",
     theme: restingTheme(visitor),
     blocks: [],
     author: null,
@@ -67,7 +81,7 @@ export function useComposer(visitor: Visitor): Composer {
       ...visitor,
       ...(state.stage === "page" && { previous: describe(state.theme) }),
     };
-    startTransition(() => dispatch({ type: "start" }));
+    startTransition(() => dispatch({ type: "start", vibe }));
 
     for await (const update of composePage(brief, signal)) {
       if (update.type === "theme") await loadFonts(update.theme);

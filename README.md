@@ -37,11 +37,11 @@ Beyond colors and type, a theme picks how the page is built:
 
 Stroke it with the mouse or a finger and it narrows its eyes, changes color and says something. It strolls along its branch, or along the top of a headline. When you tap it, or something near it, it reacts:
 
-| Tap             | What it does                               |
-| --------------- | ------------------------------------------ |
-| The branch      | Turns and walks there                      |
-| Its tail        | Curls it up behind its back and steps away |
-| The air near it | Catches a fly with its tongue              |
+| Tap             | What it does                            |
+| --------------- | --------------------------------------- |
+| The branch      | Turns and walks there                   |
+| Its tail        | Rolls it up from the tip and steps away |
+| The air near it | Catches a fly with its tongue           |
 
 Ask it a question and `/api/talk` answers from `shared/profile.ts` only. When no model is available, `src/companion/smallTalk.ts` answers by keyword. The conversation is kept in the open tab and nowhere else.
 
@@ -60,13 +60,21 @@ Ask it a question and `/api/talk` answers from `shared/profile.ts` only. When no
 | `src/scene`               | The 3D chameleon                                                                       |
 | `src/companion`           | Its bubble, its memory and what it says                                                |
 
+## How a page changes
+
+1. The skin closes over the window, by one of three transitions: sweep, iris or rain.
+2. The visitor's own words stand on it, as large as they fit, until the first blocks are ready.
+3. The skin opens the same way, and the new page appears behind it (`src/styles/motion.css`).
+
+Each layout has a stylesheet in `src/styles/layouts`. `tones.css` says which parts trade paper for accent or ink. The form at the bottom steps aside while the visitor scrolls on.
+
 ## The 3D scene
 
 React knows two calls: `stage.wear(theme)` and `stage.play(cue)`. The scene reports back what the visitor did to the chameleon and where its mouth is. Behind them:
 
-- `forms/` arranges the same beads into a chameleon, a helix, a wave, an orb, a tunnel or a wall. To add a form, write one file and list it in `index.ts`.
-- `beads/` draws the beads and moves them between forms on the GPU.
-- `rig/` holds everything that lives or listens. `Creature.ts` is the animal, built from `Walker`, `Tail`, `Tongue`, `Eyes` and `Petting`. `gait.ts` has the numbers of a walk, which the shader shares. The rest is light, pointer, scroll, resolution and placement.
+- `forms/` arranges the same beads into a chameleon, a helix, a wave, an eye that reads along, a mosaic, a tunnel or a wall. To add a form, write one file and list it in `index.ts`.
+- `beads/` draws the beads and moves them between forms on the GPU. `Picture.ts` paints the project being read on the mosaic.
+- `rig/` holds everything that lives or listens. `Creature.ts` is the animal, built from `Walker`, `Tail`, `Tongue`, `Eyes` and `Petting`. The tail is a chain of joints that bend one after another. `gait.ts` has the numbers of a walk, which the shader shares. The rest is light, pointer, scroll, resolution and placement.
 
 CSS decides where the chameleon sits: it fills the element marked `data-perch`. It gets 13,000 beads, or 6,000 on phones and small machines. With reduced motion nothing moves by itself. Without WebGL the page works as text.
 

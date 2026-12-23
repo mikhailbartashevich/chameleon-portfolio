@@ -1,6 +1,7 @@
-import { TAIL } from "../forms/chameleon.ts";
+import { MOSAIC } from "../forms/mosaic.ts";
 import { TUNNEL } from "../forms/tunnel.ts";
-import { GAIT, TUCK } from "../rig/gait.ts";
+import { GAIT } from "../rig/gait.ts";
+import { JOINTS, restLine } from "../rig/Tail.ts";
 
 /** A number as GLSL wants it, always with a point. */
 const float = (value: number) => value.toFixed(4);
@@ -15,8 +16,11 @@ attribute vec3 aFromPosition; attribute vec3 aFromNormal; attribute vec3 aFromIn
 attribute vec3 aToPosition; attribute vec3 aToNormal; attribute vec3 aToInfo;
 attribute float aSeed;
 uniform float uMorph, uTime, uSweep, uSwell, uFlight, uTravel, uBeadScale, uPointerPull, uPleasure, uPattern, uOldPattern;
-uniform float uTuck;
+uniform vec3 uTail[${JOINTS}];
+const vec2 tailRest[${JOINTS}] = vec2[${JOINTS}](${restLine.map(({ x, y }) => `vec2(${float(x)}, ${float(y)})`).join(", ")});
 uniform vec4 uGait;
+uniform float uLead, uPictured, uPictureSweep;
+uniform sampler2D uPicture, uOldPicture;
 uniform vec2 uPointer, uBranch;
 uniform vec3 uAccent, uAccent2, uDeep, uOldAccent, uOldAccent2, uOldDeep, uWood;
 varying vec3 vBeadColor;
@@ -44,7 +48,8 @@ vec3 skinColor(vec3 first, vec3 second, vec3 deep, float kind, vec3 p, float ord
 
 const flight = /* glsl */ `
 float order = aToInfo.y;
-float t = clamp(uMorph * 1.9 - order * 0.6 - aSeed * 0.3, 0.0, 1.0);
+float lead = uLead > 0.5 ? aFromInfo.y : uLead < -0.5 ? 1.0 - aFromInfo.y : order;
+float t = clamp(uMorph * 1.9 - lead * 0.6 - aSeed * 0.3, 0.0, 1.0);
 t = t * t * (3.0 - 2.0 * t);
 float airborne = sin(t * 3.14159265);
 vec3 drift = vec3(sin(aSeed * 91.0), cos(aSeed * 57.0), sin(aSeed * 133.0)) * airborne;
@@ -61,15 +66,7 @@ float onBranch = smoothstep(uBranch.x, uBranch.x + 0.7, home.x) * (1.0 - smooths
 beadSize *= mix(1.0, onBranch, wood);
 `;
 
-/** The tail turns around the point where it leaves the body. */
-const tailRoot = [
-  TAIL.x + Math.cos(TAIL.startAngle) * TAIL.outer,
-  TAIL.y + Math.sin(TAIL.startAngle) * TAIL.outer,
-]
-  .map(float)
-  .join(", ");
-
-/** Walking, turning and pulling in the tail. Everything but the branch takes part. */
+/** Walking, turning and bending the tail. Everything but the branch takes part. */
 const gait = /* glsl */ `
 float stride = uGait.w;
 if (part > 2.5 && part < 6.5) {
@@ -82,17 +79,16 @@ if (part > 2.5 && part < 6.5) {
   float low = (1.0 - smoothstep(-0.7, 0.1, home.y)) * stride;
   beadCenter += vec3(reach * ${float(GAIT.reach)}, sin(raised * 3.14159265) * ${float(GAIT.lift)}, 0.0) * low;
 }
-if (part > 6.5) {
-  float along = part - 7.0;
-  float loose = smoothstep(0.0, 0.3, along);
-  float swish = sin(uTime * 1.1 - along * 3.0) * 0.07 + sin(uGait.z * 6.2831853 - along * 2.0) * 0.12 * stride;
-  float bend = loose * (uTuck * ${float(TUCK.angle)} + swish);
-  float shrink = mix(1.0, ${float(TUCK.scale)}, loose * uTuck);
-  mat2 curl = mat2(cos(bend), sin(bend), -sin(bend), cos(bend));
-  vec2 root = vec2(${tailRoot});
-  beadCenter.xy = root + curl * (beadCenter.xy - root) * shrink;
-  beadNormal.xy = curl * beadNormal.xy;
-  beadSize *= shrink;
+if (part > 6.5 && part < 8.5) {
+  // The bead keeps its place around the middle line of the tail, wherever that line goes.
+  float joint = clamp(part - 7.0, 0.0, 1.0) * ${float(JOINTS - 1)};
+  int near = min(int(joint), ${JOINTS - 2});
+  float beyond = joint - float(near);
+  vec2 rest = mix(tailRest[near], tailRest[near + 1], beyond);
+  vec3 bent = mix(uTail[near], uTail[near + 1], beyond);
+  mat2 bend = mat2(cos(bent.z), sin(bent.z), -sin(bent.z), cos(bent.z));
+  beadCenter.xy = bent.xy + bend * (beadCenter.xy - rest);
+  beadNormal.xy = bend * beadNormal.xy;
 }
 if (wood < 0.5) {
   mat2 turn = mat2(cos(uGait.y), -sin(uGait.y), sin(uGait.y), cos(uGait.y));
@@ -122,6 +118,16 @@ beadCenter += vec3(0.0, 1.0, 0.35) * sin(home.x * 0.9 + uTime * 0.7) * cos(home.
 beadSize *= 1.0 + touched * 0.3;
 `;
 
+/** On a mosaic the picture covers the skin. Beads jump a little when a new one passes. */
+const picture = /* glsl */ `
+vec2 spot = home.xy / ${float(MOSAIC.size)} + 0.5;
+float arrived = smoothstep(0.0, 0.2, uPictureSweep * 1.2 - order - aSeed * 0.08);
+vec4 shown = mix(texture2D(uOldPicture, spot), texture2D(uPicture, spot), arrived) * uPictured;
+// The mosaic takes the outline of the picture.
+beadSize *= mix(1.0, smoothstep(0.2, 0.8, shown.a), uPictured);
+beadCenter += beadNormal * sin(arrived * 3.14159265) * 0.22 * uPictured;
+`;
+
 const color = /* glsl */ `
 float changed = smoothstep(0.0, 0.16, uSweep * 1.2 - order - aSeed * 0.05);
 float changing = 1.0 - abs(changed * 2.0 - 1.0);
@@ -132,9 +138,11 @@ vec3 skin = mix(
 );
 skin += changing * 0.25;
 skin = mix(skin, uAccent2 * 1.1, touched * 0.6);
+skin = mix(skin, shown.rgb / max(shown.a, 0.01), shown.a);
 skin = mix(skin, mix(uAccent2, vec3(1.0), 0.45), ring * 0.75);
 skin *= 0.86 + 0.28 * fract(aSeed * 43.0);
-skin *= mix(1.0, 0.16, dark);
+skin = mix(skin, uDeep * 0.05, dark);
+if (part > 8.5) skin = part < 9.5 ? mix(uAccent2, vec3(1.0), 0.4) : vec3(1.0);
 vec3 bark = uWood * (0.8 + 0.4 * fract(aSeed * 29.0));
 float underside = mix(0.62, 1.0, smoothstep(-0.9, 0.5, beadNormal.y));
 vBeadColor = mix(skin, bark, wood) * underside;
@@ -153,7 +161,7 @@ const after = (chunk: string, code: string): Patch => [chunk, `#include <${chunk
 
 export const vertexPatches: readonly Patch[] = [
   after("common", declarations + markings),
-  ["beginnormal_vertex", flight + gait + tunnelRide + life + color + orientation],
+  ["beginnormal_vertex", flight + gait + tunnelRide + life + picture + color + orientation],
   ["begin_vertex", "vec3 transformed = beadCenter + beadBasis * (position * beadSize);"],
 ];
 

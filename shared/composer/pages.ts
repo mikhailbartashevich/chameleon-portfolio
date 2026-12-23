@@ -169,7 +169,7 @@ export const pages: Record<Audience, readonly Block[]> = {
     },
     {
       t: "experience",
-      variant: "strata",
+      variant: "names",
       title: "The path here",
       roles: [
         "moss-staff",

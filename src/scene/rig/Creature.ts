@@ -30,7 +30,7 @@ export interface Surroundings {
 /** What the shader needs to move the beads of the body. */
 export interface BodyState {
   readonly gait: Gait;
-  readonly tuck: number;
+  readonly tail: Float32Array<ArrayBuffer>;
   readonly pleasure: number;
 }
 
@@ -62,7 +62,7 @@ export class Creature {
   get state(): BodyState {
     return {
       gait: this.#walker.gait,
-      tuck: this.#tail.tuck,
+      tail: this.#tail.pose,
       pleasure: this.#petting.pleasure,
     };
   }
@@ -91,7 +91,7 @@ export class Creature {
     this.#attention = attention;
     if (range && moves) this.#walker.update(step, range, attention === "free" && !this.#busy);
     else this.#walker.reset(step);
-    if (moves) this.#tail.update(step);
+    if (moves) this.#tail.update(step, { time, ...this.#walker.gait });
     const hunting = this.#tongue.busy;
     this.#tongue.update(moves ? step : 0, time, this.mouth, this.#walker.turned);
     if (hunting && !this.#tongue.busy) this.#onTouched("fly");
@@ -123,7 +123,7 @@ export class Creature {
   #answerTap(point: Point, own: Point, range: Range): void {
     const { gait, facing } = this.#walker;
     if (this.#tail.isAt(own)) {
-      this.#tail.pullIn();
+      this.#tail.rollUp();
       this.#walker.goTo(gait.x + facing * STEP_AWAY);
       this.#onTouched("tail");
       return;

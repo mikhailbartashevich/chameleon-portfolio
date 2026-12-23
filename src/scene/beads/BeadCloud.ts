@@ -1,5 +1,6 @@
 import { InstancedBufferAttribute, InstancedBufferGeometry, Mesh } from "three";
 import type { Theme } from "../../../shared/page/spec.ts";
+import type { Form } from "../forms/form.ts";
 import { forms } from "../forms/index.ts";
 import type { FormName } from "../forms/index.ts";
 import type { Frame, View } from "../frame.ts";
@@ -7,6 +8,8 @@ import { clamp, Eased } from "../math.ts";
 import type { BodyState } from "../rig/Creature.ts";
 import { beadGeometries } from "./geometries.ts";
 import { MorphBuffers } from "./MorphBuffers.ts";
+import { Picture } from "./Picture.ts";
+import type { Subject } from "./Picture.ts";
 import { SkinMaterial } from "./SkinMaterial.ts";
 
 const MORPH_SECONDS = 1.35;
@@ -14,6 +17,7 @@ const MORPH_SECONDS = 1.35;
 const SMALLEST = 0.12;
 const SHRINK_PER_SECOND = 6;
 const GROW_PER_SECOND = 3;
+const LEAD = { forward: 1, backward: -1 };
 /** Distance covered in the tunnel. */
 const FLIGHT = { perSecond: 0.8, perScreen: 7 };
 /** Where the branch starts and ends. An end past the edge of the screen is never seen. */
@@ -46,20 +50,23 @@ export class BeadCloud {
   readonly #pull = new Eased(0, 4);
   readonly #flight = new Eased(0, 4);
   readonly #fade = new Eased(0, 3);
+  readonly #pictured = new Eased(0, 5);
+  readonly #picture: Picture;
   readonly #branchLeft = new Eased(-OUT, 3);
   readonly #branchRight = new Eased(OUT, 3);
   #form: FormName = "chameleon";
   #shape: Theme["bead"] | null = null;
   #nextShape: Theme["bead"] = "scales";
 
-  constructor(count: number) {
+  constructor(count: number, wake: () => void) {
+    this.#picture = new Picture(wake);
     this.#count = count;
     this.#seeds = new InstancedBufferAttribute(
       Float32Array.from({ length: count }, (_, i) => seedOf(i)),
       1,
     );
     this.#buffers = new MorphBuffers(this.#arrangement(this.#form), this.#seeds.array);
-    this.mesh = new Mesh(new InstancedBufferGeometry(), new SkinMaterial());
+    this.mesh = new Mesh(new InstancedBufferGeometry(), new SkinMaterial(this.#picture));
     // The bounds of a single bead say nothing about where the shader puts it.
     this.mesh.frustumCulled = false;
   }
@@ -73,6 +80,8 @@ export class BeadCloud {
     return (
       this.progress < 1 ||
       this.mesh.material.changing ||
+      this.#picture.changing ||
+      !this.#pictured.settled ||
       this.#shape !== this.#nextShape ||
       this.mesh.material.uniforms.uBeadScale.value < 1
     );
@@ -81,13 +90,21 @@ export class BeadCloud {
   wear(theme: Theme): void {
     this.mesh.material.wear(theme);
     this.#nextShape = theme.bead;
+    this.#picture.forget();
   }
 
   become(form: FormName, view: View): void {
     if (form === this.#form) return;
+    const { opens } = forms[this.#form] as Form;
+    this.mesh.material.uniforms.uLead.value = opens ? LEAD[opens] : 0;
     this.#form = form;
     this.#buffers.retarget(this.#arrangement(form), this.progress, forms[form].stretch?.(view));
     this.mesh.material.uniforms.uMorph.value = 0;
+  }
+
+  /** What the beads show while they are a mosaic. */
+  depict(subject: Subject): void {
+    void this.#picture.show(subject);
   }
 
   surround({ branch, fade }: Surroundings): void {
@@ -104,17 +121,20 @@ export class BeadCloud {
   update(
     { step, time, scroll, rush, pointer }: Frame,
     localPointer: { x: number; y: number },
-    { gait, tuck, pleasure }: BodyState,
+    { gait, tail, pleasure }: BodyState,
   ): void {
     const { material } = this.mesh;
     const u = material.uniforms;
-    const form = forms[this.#form];
+    const form: Form = forms[this.#form];
     // A fast scroll stirs up whatever can swell.
     this.#swell.target = form.swell * (1 + Math.abs(rush) * 1.5);
     this.#flight.target = form.flies ? 1 : 0;
     this.#pull.target = form.reactsToPointer && pointer.active ? 1 : 0;
 
     material.update(step);
+    this.#picture.update(step);
+    this.#pictured.target = this.#form === "mosaic" ? 1 : 0;
+    u.uPictured.value = this.#pictured.step(step);
     u.uTime.value = time;
     u.uMorph.value = Math.min(1, u.uMorph.value + step / MORPH_SECONDS);
     u.uFlight.value = this.#flight.step(step);
@@ -124,7 +144,7 @@ export class BeadCloud {
     u.uPointerPull.value = this.#pull.step(step);
     u.uPleasure.value = pleasure;
     u.uGait.value.set(gait.x, gait.angle, gait.phase, gait.stride);
-    u.uTuck.value = tuck;
+    u.uTail.value = tail;
     u.uPointer.value.set(localPointer.x, localPointer.y);
     u.uBranch.value.set(this.#branchLeft.step(step), this.#branchRight.step(step));
     this.#updateShape(step);
@@ -133,6 +153,7 @@ export class BeadCloud {
   dispose(): void {
     this.mesh.geometry.dispose();
     this.mesh.material.dispose();
+    this.#picture.dispose();
   }
 
   #arrangement(form: FormName): Float32Array {

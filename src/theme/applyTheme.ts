@@ -25,5 +25,6 @@ export function applyTheme(theme: Theme): void {
     loudness: theme.loudness,
     motion: theme.motion,
     entrance: theme.entrance,
+    transition: theme.transition,
   });
 }

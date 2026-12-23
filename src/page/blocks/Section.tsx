@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Block } from "../../../shared/page/spec.ts";
 
 interface SectionProps {
@@ -16,7 +16,9 @@ export function Section({ block, children }: SectionProps) {
       data-variant={"variant" in block ? block.variant : undefined}
       aria-labelledby={id}
     >
-      <h2 id={id}>{block.title}</h2>
+      <h2 id={id} style={{ "--length": block.title.length } as CSSProperties}>
+        {block.title}
+      </h2>
       {"note" in block && block.note && <p className="note">{block.note}</p>}
       {children}
     </section>

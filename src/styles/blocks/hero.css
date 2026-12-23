@@ -73,39 +73,6 @@
   .hero[data-variant="split"] .words {
     align-self: end;
   }
-
-  /* Sidebar: the creature gets whatever height the words leave. */
-  [data-layout="sidebar"] .hero {
-    position: sticky;
-    top: 0;
-    grid-template-rows: auto minmax(0, 1fr);
-    padding-bottom: 5.5rem;
-  }
-  [data-layout="sidebar"] .hero .words {
-    grid-template-columns: minmax(0, 1fr);
-    width: auto;
-    align-self: start;
-  }
-  [data-layout="sidebar"] .hero .headline {
-    max-width: none;
-    --fill: 90cqi;
-  }
-  [data-layout="sidebar"] .hero .facts {
-    display: none;
-  }
-  [data-layout="sidebar"] .hero .perch {
-    position: relative;
-    inset: auto;
-    grid-row: 2;
-    width: auto;
-    height: auto;
-  }
-}
-
-[data-layout="bento"] .hero {
-  align-content: stretch;
-  min-height: calc(100svh - 6rem);
-  padding-block: 1.5rem;
 }
 
 @media (min-width: 641px) and (max-width: 1079px) {

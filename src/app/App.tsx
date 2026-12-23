@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, ViewTransition } from "react";
+import { useLayoutEffect, useRef, useState, ViewTransition } from "react";
 import { Arrival } from "../arrival/Arrival.tsx";
 import { anchorTo } from "../companion/anchor.ts";
 import { Bubble } from "../companion/Bubble.tsx";
@@ -6,15 +6,16 @@ import { useCompanion } from "../companion/useCompanion.ts";
 import { Page } from "../page/Page.tsx";
 import { SceneCanvas } from "../scene/SceneCanvas.tsx";
 import { applyTheme } from "../theme/applyTheme.ts";
+import { Composing } from "./Composing.tsx";
 import { useComposer } from "./useComposer.ts";
 import { readVisitor } from "./visitor.ts";
 
 export function App() {
   const [visitor] = useState(readVisitor);
-  const { stage, theme, blocks, author, complete, preview, compose } = useComposer(visitor);
+  const { stage, theme, blocks, author, complete, vibe, preview, compose } = useComposer(visitor);
   const companion = useCompanion(theme.mood);
   const bubble = useRef<HTMLElement>(null);
-  useEffect(() => applyTheme(theme), [theme]);
+  useLayoutEffect(() => applyTheme(theme), [theme]);
 
   // A new page deserves to be seen before anyone talks over it.
   const change = (vibe: string) => {
@@ -48,9 +49,9 @@ export function App() {
         </ViewTransition>
       )}
       {stage === "composing" && (
-        <p className="composing" role="status">
-          Changing color
-        </p>
+        <ViewTransition enter="fade" exit="fade" default="none">
+          <Composing vibe={vibe} />
+        </ViewTransition>
       )}
       {stage === "page" && (
         <ViewTransition enter="fade" exit="fade" default="none">

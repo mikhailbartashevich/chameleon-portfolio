@@ -1,14 +1,10 @@
-@layer reset, theme, type, controls, layout, blocks, shots, motion;
+@layer reset, theme, type, controls, blocks, layout, shots, motion;
 
 @import "./reset.css" layer(reset);
 @import "./theme.css" layer(theme);
 @import "./type.css" layer(type);
 @import "./controls.css" layer(controls);
 @import "./bubble.css" layer(controls);
-@import "./arrival.css" layer(layout);
-@import "./page.css" layer(layout);
-@import "./layouts/stack.css" layer(layout);
-@import "./layouts/reel.css" layer(layout);
 @import "./blocks/hero.css" layer(blocks);
 @import "./blocks/about.css" layer(blocks);
 @import "./blocks/experience.css" layer(blocks);
@@ -16,5 +12,13 @@
 @import "./blocks/skills.css" layer(blocks);
 @import "./blocks/voices.css" layer(blocks);
 @import "./blocks/contact.css" layer(blocks);
+@import "./arrival.css" layer(layout);
+@import "./page.css" layer(layout);
+@import "./layouts/tones.css" layer(layout);
+@import "./layouts/scroll.css" layer(layout);
+@import "./layouts/sidebar.css" layer(layout);
+@import "./layouts/bento.css" layer(layout);
+@import "./layouts/stack.css" layer(layout);
+@import "./layouts/reel.css" layer(layout);
 @import "./shots.css" layer(shots);
 @import "./motion.css" layer(motion);

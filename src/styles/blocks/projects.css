@@ -1,5 +1,21 @@
-.items img {
-  border-radius: calc(var(--radius) * 0.8);
+.items .mark {
+  width: 3.5rem;
+  aspect-ratio: 1;
+  border-radius: 22%;
+  container-type: inline-size;
+}
+/* No icon: the letter of the name, in the type of the page. */
+.items span.mark {
+  display: grid;
+  place-content: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--display);
+  font-weight: var(--weight);
+}
+.items span.mark::first-line {
+  font-size: 64cqi;
+  line-height: 1;
 }
 .items a {
   text-decoration: none;
@@ -47,8 +63,14 @@
   padding-block: calc(var(--gap) * 0.8);
   border-top: 1px solid var(--line);
 }
-[data-variant="index"] .items :is(img, .detail) {
+[data-variant="index"] .items .detail {
   display: none;
+}
+/* Beside the text the scene shows these pictures, large. */
+@media (min-width: 1080px) {
+  :is([data-layout="scroll"], [data-layout="sidebar"]) .items .mark {
+    display: none;
+  }
 }
 [data-variant="index"] .items h3 {
   font-size: calc(clamp(1.8rem, 3.6vw, 3.8rem) * (0.55 + 0.45 * var(--face)));
@@ -71,12 +93,4 @@
 [data-variant="spotlight"] .items li:not(:first-child) {
   padding-top: var(--gap);
   border-top: 1px solid var(--line);
-}
-@media (min-width: 900px) {
-  [data-layout="bento"] [data-variant="spotlight"] .items {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  [data-layout="bento"] [data-variant="spotlight"] .items li:first-child {
-    grid-column: 1 / -1;
-  }
 }
